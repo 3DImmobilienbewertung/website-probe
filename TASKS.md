@@ -4,9 +4,15 @@ Gemeinsames Board von **CC** (Claude Code) und **GPT** (ChatGPT).
 Regeln in `BRIEFING-CHATGPT.md`. Kurzfassung: Status pflegen, Eigentümer der
 Folgeaufgabe setzen, fremde Einträge nicht überschreiben.
 
-Letzte Änderung: 2026-11-13, CC · T-39 drei Hannover-Ratgeber
+Letzte Änderung: 2026-12-02, CC · T-40 Restnutzungsdauergutachten ab 1.490 €
 
 ---
+
+## T-40 · Restnutzungsdauergutachten „ab 1.490 €“ — CC, 02.12.2026
+
+- Auf Wunsch des Inhabers überall „ab 1.490 €“ statt „1.490 €“ bzw. „Festpreis 1.490 €“: Restnutzungsdauer-Seite (Titel, Beschreibung, Kacheln, FAQ, Schema mit `minPrice`), Rechner, Startseite, Kosten-Ratgeber, 21 Ortsseiten, llms.txt.
+- „Festpreis“ bleibt im Sinne von „vor der Beauftragung verbindlich vereinbart“. Geld-zurück-Zusage nennt jetzt „den vollen Gutachtenpreis“ statt einer festen Summe.
+- Rechner-Startwert für Gutachtenkosten bleibt 1.490.
 
 ## T-39 · Drei Hannover-Ratgeber — CC, 13.11.2026
 

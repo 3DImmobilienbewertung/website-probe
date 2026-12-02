@@ -16,7 +16,7 @@ BASELINE = 'd838d34'
 # Ortsratgeber vom 25.10.2026
 NEW_PAGES = {'blog/immobiliengutachter-hannover-finden.html', 'blog/immobilie-geerbt-hannover-schritte.html', 'blog/grundstueck-bewerten-hannover.html', 'blog/verkehrswertgutachten-hannover.html', 'blog/gutachten-198-bewg-erbschaft-hannover.html', 'blog/immobilienbewertung-hannover-innenstadt-stadtteile.html', 'blog/eigentumswohnung-bewerten-langenhagen.html', 'blog/restnutzungsdauer-langenhagen-vermietete-immobilie.html', 'blog/immobilienbewertung-hannover-nord.html', 'blog/erbbaurecht-hannover-bewerten.html', 'blog/bodenrichtwert-hannover-abfragen.html', 'blog/mietspiegel-hannover-wohnung-bewerten.html', 'blog/denkmalgeschuetztes-haus-bewerten-hannover.html', 'blog/online-immobilienbewertung-hannover-gutachten.html', 'blog/wohnrecht-niessbrauch-immobilie-bewerten.html', 'blog/haus-bewerten-langenhagen-flughafen-lage.html', 'blog/immobilienbewertung-lindwedel-hope.html', 'blog/baugrundstueck-bewerten-wedemark.html', 'blog/haus-60er-70er-bewerten-altwarmbuechen.html', 'blog/eigentumswohnung-bewerten-grossburgwedel.html', 'blog/mehrfamilienhaus-bewerten-hannover-ertragswert.html'}
 RELEASE_DATE = '2026-10-23'
-RELEASE_DATES = {'2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13'}  # Releases seit der Baseline
+RELEASE_DATES = {'2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13','2026-12-02'}  # Releases seit der Baseline
 ALLOWED_LOST_LINKS = {'restnutzungsdauer-rechner.html': {'/#vorteile'}}  # broken anchor, now /#warum
 # 03.11.2026: Orts-Chip 'Hannover' zeigt auf die Startseite statt auf die LP (Hannover-Signale buendeln);
 # die LP bleibt ueber den Footer-Link 'Gutachten & Kosten' erreichbar
@@ -106,7 +106,17 @@ def protected(source, path=None):
         source=source.replace(neu,alt)
     # 04.11.2026: Titel der Restnutzungsdauer-Seite mit Festpreis
     if path=='restnutzungsdauergutachten-hannover.html':
-        source=source.replace('<title>Restnutzungsdauergutachten Hannover | Festpreis 1.490 €</title>','<title>Restnutzungsdauergutachten Hannover | Immobilienbewertung</title>')
+        source=source.replace('<title>Restnutzungsdauergutachten Hannover | Festpreis ab 1.490 €</title>','<title>Restnutzungsdauergutachten Hannover | Immobilienbewertung</title>')
+    # 02.12.2026: Restnutzungsdauergutachten ab 1.490 € statt pauschal 1.490 € (Wunsch des Inhabers)
+    if path in ('restnutzungsdauergutachten-hannover.html','restnutzungsdauer-rechner.html'):
+        source=re.sub(r',"priceSpecification":\{[^{}]*\}','',source)
+        for neu,alt in [('Restnutzungsdauergutachten zum Festpreis ab 1.490 € inkl.','Restnutzungsdauergutachten zum Festpreis inkl.'),
+                        ('zur AfA-Optimierung – Festpreis ab 1.490 €"','zur AfA-Optimierung – Festpreis"'),
+                        ('den vollen Gutachtenpreis','den vollen Betrag von 1.490 €'),
+                        ('ab 1.490','1.490')]:
+            source=source.replace(neu,alt)
+    if path=='blog/was-kostet-immobilienbewertung-hannover.html':
+        source=source.replace('Restnutzungsdauergutachten ab 1.490 € – plus','Restnutzungsdauergutachten für 1.490 € – plus').replace('ab 1.490','1.490')
     # 04.11.2026: Rechner auf "Restnutzungsdauer berechnen" geschaerft, Wissensblock mit amtlichen Tabellen und FAQ
     if path=='restnutzungsdauer-rechner.html':
         source=re.sub(r'<!-- rnd-wissen:start -->.*?<!-- rnd-wissen:ende -->','',source,flags=re.S)
