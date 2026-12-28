@@ -23,7 +23,7 @@
     const fehler = form.querySelector('.fehler');
     const feld = name => form.elements[name];
     const werte = { anlass: box.dataset.anlass || '', objekt: '' };
-    let aktuell = 1, laeuft = false, begonnen = false;
+    let aktuell = 1, laeuft = false, begonnen = false, eventId = '';
 
     function zeige(nr, fokus) {
       aktuell = nr;
@@ -39,7 +39,7 @@
       if (fokus) {
         schritte[nr - 1].querySelector('.frage').focus({ preventScroll: true });
         const oben = box.getBoundingClientRect().top;
-        if (oben < 70 || oben > innerHeight * .6) box.scrollIntoView({ block: 'start' });
+        if (oben < 70 || oben > (innerWidth < 760 ? 120 : innerHeight * .6)) box.scrollIntoView({ block: 'start' });
       }
     }
     function beginn() {
@@ -76,6 +76,8 @@
           zeige(2, false);
           // Auf dem Handy nicht ungefragt die Tastatur öffnen
           if (matchMedia('(hover:hover)').matches) feld('ort').focus({ preventScroll: true });
+          // Sonst liegt „Weiter“ unter dem Bildrand und das Antippen scheint nichts zu bewirken
+          else form.querySelector('[data-weiter]').scrollIntoView({ block: 'end', behavior: 'smooth' });
         }
         return;
       }
@@ -102,23 +104,29 @@
       senden.disabled = true;
       senden.textContent = 'Wird gesendet …';
       box.setAttribute('aria-busy', 'true');
+      // Dieselbe Kennung bei jedem Versuch: ein zweites Absenden zählt nicht als zweite Anfrage
+      eventId = eventId || (window.neueEventId ? window.neueEventId() : '');
       const abbruch = new AbortController();
       const uhr = setTimeout(() => abbruch.abort(), 20000);
       try {
         const r = await fetch('/api/contact', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abbruch.signal,
           body: JSON.stringify({ name, phone: telefon, email: mail, anlass: werte.anlass, objekt: werte.objekt,
-            ort: feld('ort').value.trim(), message: feld('message').value.trim(), website: feld('website').value })
+            ort: feld('ort').value.trim(), message: feld('message').value.trim(), website: feld('website').value, eventId })
         });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         if (!d || d.ok !== true) throw new Error('nicht bestätigt');
         // Kurzer Vorlauf, damit die Messung das Ereignis noch abschicken kann
         setTimeout(() => { location.href = '/danke.html'; }, 400);
-      } catch (_) {
+      } catch (err) {
         bereit();
         senden.before(fehler);
-        fehler.textContent = 'Das hat leider nicht geklappt. Ihre Eingaben sind noch da. Bitte versuchen Sie es erneut oder rufen Sie uns an: 0174 744 5452.';
+        const unklar = err && err.name === 'AbortError';
+        fehler.innerHTML = (unklar
+          ? 'Wir haben keine Bestätigung erhalten. Vielleicht ist Ihre Anfrage trotzdem angekommen. '
+          : 'Das hat leider nicht geklappt. Ihre Eingaben sind noch da. Bitte versuchen Sie es erneut. ')
+          + 'Direkt erreichen Sie uns per <a href="tel:+491747445452">Telefon 0174 744 5452</a> oder <a href="https://wa.me/491747445452" target="_blank" rel="noopener">WhatsApp</a>.';
         fehler.hidden = false;
         fehler.focus();
       } finally { clearTimeout(uhr); }

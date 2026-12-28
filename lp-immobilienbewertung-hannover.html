@@ -470,7 +470,7 @@ document.querySelectorAll('.faq button').forEach(function(b){b.addEventListener(
     if(!m||!lfMail.checkValidity()){zeigen('Bitte geben Sie eine gültige E-Mail-Adresse an.',lfMail);return;}
     btn.disabled=true;btn.textContent='Wird gesendet…';
     try{
-      var r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:m,phone:t,objekt:o,anlass:ort,message:''})});
+      var r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:m,phone:t,objekt:o,ort:ort,message:''})});
       if(!r.ok)throw new Error('HTTP '+r.status);
       var d=await r.json();
       if(!d||d.ok!==true)throw new Error('nicht bestaetigt');
@@ -483,7 +483,7 @@ document.querySelectorAll('.faq button').forEach(function(b){b.addEventListener(
   });
 })();
 </script>
-<script src="assets/consent.js?v=20261228m"></script>
+<script src="assets/consent.js?v=20261228p"></script>
 <script src="/assets/motion.js?v=20261023" defer></script>
 </body>
 </html>

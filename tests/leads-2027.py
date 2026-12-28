@@ -98,6 +98,7 @@ for name in sorted(LEADS):
     # Laenge ohne Formular, Kopf- und Fusszeile
     main = re.sub(r'<form novalidate.*?</form>', ' ', re.search(r'<main.*?</main>', source, re.S)[0], flags=re.S)
     main = re.sub(r'<details class="orte">.*?</details>', ' ', main, flags=re.S)  # eingeklappte Ortsliste, nur Links
+    main = re.sub(r'<nav .*?</nav>', ' ', main, flags=re.S)  # Linklisten am Seitenende
     words = len(text(main).split())
     assert words <= MAX_WORDS.get(name, 600), (name, words)
 

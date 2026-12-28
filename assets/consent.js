@@ -193,7 +193,7 @@
         }
 
         return _origFetch.call(this, input, init).then(function (res) {
-          if (istLead && res && res.ok) {
+          if (istLead && res && res.status === 200) { // 202 = Spamfalle, keine Anfrage
             // Meta braucht dieses Ereignis, um die Kampagne auf Anfragen
             // statt auf Klicks zu optimieren.
             meldeEreignis('generate_lead', 'Lead',
@@ -229,7 +229,7 @@
   })();
 
   // ─── Update consent after user choice ─────────────────────
-  function updateConsent(analyticsAllowed) {
+  function updateConsent(analyticsAllowed, merken) {
     var stand = analyticsAllowed ? 'granted' : 'denied';
     gtag('consent', 'update', {
       'analytics_storage': stand,
@@ -241,7 +241,8 @@
     try {
       if (window.fbq) fbq('consent', analyticsAllowed ? 'grant' : 'revoke');
     } catch (e) {}
-    setCookie(CONSENT_KEY, JSON.stringify({ analytics: analyticsAllowed, ts: Date.now() }), CONSENT_DURATION);
+    // Nur bei einem Klick speichern: Die 12 Monate zählen ab der Entscheidung, nicht ab dem letzten Besuch
+    if (merken) setCookie(CONSENT_KEY, JSON.stringify({ analytics: analyticsAllowed, ts: Date.now() }), CONSENT_DURATION);
     window['ga-disable-' + GA_ID] = !analyticsAllowed;
     if (analyticsAllowed) { loadGA(); ladeMetaPixel(); } else loescheMessCookies();
   }
@@ -267,8 +268,8 @@
     '</p></div>' +
     '<div class="cb-btns" style="display:flex;gap:10px;flex-shrink:0;flex-wrap:nowrap;">' +
     '<button id="consent-decline" style="' +
-    'padding:11px 20px;border:1.5px solid rgba(16,36,61,.2);border-radius:100px;' +
-    'background:transparent;color:#5C708A;font-size:14px;font-weight:600;cursor:pointer;' +
+    'padding:11px 20px;border:1.5px solid #16365C;border-radius:100px;' +
+    'background:#fff;color:#16365C;font-size:14px;font-weight:700;cursor:pointer;' +
     'font-family:inherit;white-space:nowrap;">' +
     'Nur notwendige' +
     '</button>' +
@@ -312,11 +313,11 @@
     document.body.appendChild(wrap.firstChild);
 
     document.getElementById('consent-accept').addEventListener('click', function () {
-      updateConsent(true);
+      updateConsent(true, true);
       hideBanner();
     });
     document.getElementById('consent-decline').addEventListener('click', function () {
-      updateConsent(false);
+      updateConsent(false, true);
       hideBanner();
     });
   }
@@ -334,8 +335,40 @@
     }
   }
 
+  // Anzeigen-Kennung: Wer noch nicht entschieden hat, soll sie beim Wechsel auf
+  // eine andere Seite nicht verlieren. Sie bleibt nur in der Adresse, gespeichert wird nichts.
+  var KENNUNG = /^(gclid|gbraid|wbraid|fbclid|utm_[a-z]+)$/;
+  function reicheKennungWeiter() {
+    if (!location.search || !window.URLSearchParams) return;
+    var mit = [];
+    new URLSearchParams(location.search).forEach(function (wert, name) { if (KENNUNG.test(name)) mit.push([name, wert]); });
+    if (!mit.length) return;
+    document.addEventListener('click', function (e) {
+      if (getConsent()) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.origin !== location.origin || a.pathname === location.pathname) return;
+      var ziel = new URL(a.href);
+      mit.forEach(function (p) { if (!ziel.searchParams.has(p[0])) ziel.searchParams.set(p[0], p[1]); });
+      a.href = ziel.href;
+    }, true);
+  }
+
+  // Widerruf auf jeder Seite: ältere Fußzeilen hatten den Knopf nicht
+  function knopfInFusszeile() {
+    var fuss = document.querySelector('.office-footer-legal');
+    if (!fuss || document.querySelector('[data-cookies]')) return;
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Cookie-Einstellungen';
+    k.style.cssText = 'background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left';
+    k.addEventListener('click', showBanner);
+    fuss.appendChild(k);
+  }
+
   // ─── Init ─────────────────────────────────────────────────
   function init() {
+    knopfInFusszeile();
+    reicheKennungWeiter();
     var stored = getConsent();
     if (stored !== null) {
       // Bereits entschieden – Consent wiederherstellen

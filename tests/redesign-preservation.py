@@ -8,6 +8,7 @@ dates (equality is asserted in local-seo.py)."""
 from pathlib import Path
 from html.parser import HTMLParser
 from vwg_preis import honorarliste
+from textkorrekturen import korrigiert
 from collections import Counter
 import subprocess, re, json
 from leads_pages import LEADS, NEW, REBUILT
@@ -79,7 +80,7 @@ class Page(HTMLParser):
         super().__init__(); self.tags=[]; self.feed(source)
     def handle_starttag(self, tag, attrs): self.tags.append((tag, dict(attrs)))
 def protected(source, path=None):
-    source=honorarliste(source)  # gilt fuer alten und neuen Stand gleich
+    source=korrigiert(honorarliste(source),path)  # gilt fuer alten und neuen Stand gleich
     source=source.replace('102 Google-Bewertungen','76 Google-Bewertungen')
     # Bewusste Korrektur dieses Releases: ausdruecklicher Hinweis "keine zusaetzliche Niederlassung"
     if path=='immobilienbewertung-laatzen.html':

@@ -11,7 +11,7 @@
   --navy:#16365C; --navy-tief:#0E2440; --navy-hell:#2C5486;
   --gold:#C9A24B; --gold-hell:#E3C887; --gold-text:#7F6120;
   --papier:#F6F4F0; --papier-2:#EEEAE2; --weiss:#fff;
-  --text:#10243D; --text-2:#45586E; --linie:#E2DCD1; --linie-form:#C6CCD4;
+  --text:#10243D; --text-2:#45586E; --linie:#E2DCD1; --linie-form:#7F8C9B;
   --fehler:#A3301F;
   --display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
   --lauf:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;
@@ -33,7 +33,7 @@ h1{font-size:clamp(2.25rem,3.9vw,3.4rem);line-height:1.06;hyphens:manual}
 h2{font-size:clamp(1.9rem,3.5vw,3rem);line-height:1.08}
 h3,h4{font-size:1.32rem;line-height:1.22;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--navy);border-radius:4px}
 [hidden]{display:none!important}
 .ui-icon{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{width:100%;max-width:1360px;margin-inline:auto;padding-inline:var(--rand)}
@@ -69,7 +69,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .menue summary i{display:block;width:22px;height:2px;background:var(--navy);box-shadow:0 -7px 0 var(--navy),0 7px 0 var(--navy);transition:box-shadow .2s,transform .2s}
 .menue[open] summary i{transform:rotate(45deg);box-shadow:none;background:linear-gradient(var(--navy) 0 0) center/22px 2px no-repeat;position:relative}
 .menue[open] summary i::after{content:"";position:absolute;inset:0;background:var(--navy);transform:rotate(-90deg)}
-.menue-liste{position:absolute;right:0;top:56px;width:min(300px,84vw);background:var(--weiss);border:1px solid var(--linie);border-radius:var(--r);box-shadow:0 24px 60px rgba(14,36,64,.18);padding:10px}
+.menue-liste{position:absolute;right:0;top:56px;width:min(300px,84vw);background:var(--weiss);border:1px solid var(--linie);border-radius:var(--r);box-shadow:0 24px 60px rgba(14,36,64,.18);padding:10px;max-height:calc(100dvh - 90px);overflow:auto}
 .menue-liste a{display:block;padding:13px 16px;text-decoration:none;font-weight:500;border-radius:var(--r-klein)}
 .menue-liste a:hover{background:var(--papier)}
 
@@ -110,7 +110,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kachel[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F2F6FA}
 .gewaehlt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:14px;font-size:14.5px;color:var(--text-2)}
 .gewaehlt b{color:var(--text);font-weight:600}
-.textknopf{border:0;background:none;padding:6px 0;min-height:32px;color:var(--navy);font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.textknopf{border:0;background:none;padding:6px 0;min-height:44px;color:var(--navy);font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .feld{margin-top:14px}
 .feld label{display:block;margin-bottom:6px;font-weight:600;font-size:15px}
 .feld label span{font-weight:400;color:var(--text-2)}
@@ -135,12 +135,13 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 /* ---- Bildband mit Kennzahlen --------------------------------------- */
 .band{background:linear-gradient(var(--papier) 0 46%,var(--weiss) 46%)}
 .band figure{border-radius:var(--r);overflow:hidden;background:var(--papier-2)}
-.band img{width:100%;height:clamp(230px,40vw,560px);object-fit:cover;object-position:center 32%}
+.band img{display:block;width:100%;height:auto;aspect-ratio:2/1}
 .zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(22px,2.6vw,36px) clamp(8px,1.4vw,20px)}
 .band figure{position:relative}
 .schleife{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+.fehler a{color:inherit;font-weight:700;text-decoration:underline}
 .schleife.an{opacity:1;visibility:visible;transition:opacity .8s}
-.schleife video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.schleife video{display:block;width:100%;height:100%;object-fit:cover}
 .schleife button{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 .schleife button::before{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(14,36,64,.62)}
 .schleife button::after{content:"";position:absolute;left:18px;top:17px;width:8px;height:10px;box-sizing:border-box;border:solid #fff;border-width:0 2.5px}
@@ -292,6 +293,7 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .fuss a{text-decoration:none}
 .fuss a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .fuss li a{display:inline-block;padding:5px 0}
+.fuss address a{display:inline-block;padding:4px 0}
 .fuss-orte{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15)}
 .fuss-orte summary{cursor:pointer;font-weight:600;color:#fff;padding:6px 0}
 .fuss-orte ul{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px}
@@ -313,7 +315,9 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 /* Auf den neuen Seiten ist die Schnellleiste beim ersten Aufruf ausgeblendet */
 
 .kopf-logo{display:flex;align-items:center;min-height:44px}
-body.leads #cookie-banner{bottom:0!important}
+body.leads:not(:has(.leiste)) #cookie-banner{bottom:0!important}
+[data-weiter]{scroll-margin-bottom:24px}
+body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 .danke-knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(36px,4vw,56px)}
 
 
@@ -349,6 +353,8 @@ body.leads #cookie-banner{bottom:0!important}
   .menue{display:block}
   .leistungen{grid-template-columns:repeat(2,minmax(0,1fr))}
   .leistungen.fuenf>:last-child{grid-column:1/-1}
+  .leistungen:not(.fuenf)>:last-child:nth-child(odd),.faelle-3>:last-child:nth-child(odd){grid-column:1/-1}
+  .faelle-3>:last-child:nth-child(odd) .foto{aspect-ratio:21/9}
   .faelle{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fuss-raster{grid-template-columns:1fr 1fr}
 }
@@ -364,7 +370,12 @@ body.leads #cookie-banner{bottom:0!important}
 
 /* ---- Handy --------------------------------------------------------- */
 @media(max-width:640px){
-  body{font-size:16.5px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body{font-size:16.5px}
+  body:has(.leiste){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .fuss li a,.wege a{padding:11px 0}
+  .fuss address a{padding:10px 0}
+  .link{display:inline-block;padding-block:10px}
+  .google{min-height:44px}
   .kopf .wrap{min-height:62px;gap:10px}
   .kopf-logo img{height:31px}
   .kopf .btn{display:none}
@@ -389,7 +400,7 @@ body.leads #cookie-banner{bottom:0!important}
   .zwei{grid-template-columns:1fr}
   .zahlen{grid-template-columns:1fr 1fr;row-gap:22px}
   .zahlen div:nth-child(3){border-left:0}
-  .band .zahlen{margin:-28px 0 0}
+  .band .zahlen{margin:-24px 0 0}
   .leistungen,.leistungen.zwei-karten,.ablauf{grid-template-columns:1fr}
   .faelle,.faelle-2,.faelle-3{grid-template-columns:1fr}
   .fall-wert .anlass{margin-top:14px}
@@ -411,3 +422,5 @@ body.leads #cookie-banner{bottom:0!important}
 }
 @media(max-width:360px){.fuss-raster{grid-template-columns:minmax(0,1fr)}}
 @media print{.leiste,.kopf,.schluss,.reels{display:none}}
+
+@media(max-width:760px){.band img{aspect-ratio:8/9}}
