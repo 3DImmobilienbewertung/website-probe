@@ -244,6 +244,8 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .team .link{display:inline-block;margin-top:24px}
 .koepfe{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,22px)}
 .kopfbild img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:var(--r);background:var(--papier-2)}
+.vorstellung .team p:not(.lead):not(.zitat){margin-top:14px;max-width:56ch;color:var(--text-2)}
+.kopfbild .zitat{margin-top:12px;padding-left:12px;border-left:2px solid var(--gold);font-size:15.5px;line-height:1.45;color:var(--navy-tief)}
 .kopfbild b{display:block;margin-top:14px;font:500 1.18rem/1.25 var(--display)}
 .kopfbild span{display:block;margin-top:3px;font-size:15px;line-height:1.4;color:var(--text-2)}
 
@@ -390,7 +392,8 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
   .hero-fuss{margin-top:16px;gap:12px}
   .google .g-logo{width:26px;height:26px}
   .google b{font-size:1rem}
-  .hero .gesichter{display:none}
+  .hero .gesichter{margin-left:auto}
+  .hero .gesichter span{display:none}
   .anfrage{padding:18px 16px 20px;margin-inline:-4px}
   .fortschritt{margin-bottom:14px}
   .kacheln{gap:8px;margin-top:14px}

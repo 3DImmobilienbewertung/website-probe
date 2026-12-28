@@ -136,11 +136,14 @@ for name in sorted(LEADS):
 towns = lambda s: set(re.findall(r'href="(/immobilienbewertung-[a-z-]+\.html)"', s))
 assert towns(old_home) <= towns((ROOT / 'index.html').read_text()), 'Ortslinks verloren'
 
-# Zusage auf der Restnutzungsdauer-Seite: Wortlaut unveraendert
-rnd = 'restnutzungsdauergutachten-hannover.html'
-promise = re.search(r'id="garantie".*?<p>(.*?)</p>\s*<p class="g-fine">(.*?)</p>', old(rnd), re.S)
-for part in promise.groups():
-    assert flat(part) in flat((ROOT / rnd).read_text()), 'Zusage veraendert'
+# 29.12.2026: Geld-zurueck-Zusage auf Wunsch des Inhabers entfernt, auch in den Datenbloecken.
+# Die Quote gilt nur fuer entschiedene Faelle und steht nie ohne Hinweis auf den Einzelfall.
+for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html'), ROOT / 'llms.txt']:
+    inhalt = re.sub(r'\s+', ' ', html.unescape(page.read_text()).replace('\xad', ''))
+    assert not re.search(r'[Gg]eld[ -]zurück|erstatten wir', inhalt), (page.name, 'Geld-zurueck-Zusage')
+    if re.search(r'100 % (unserer Gutachten )?anerkannt', inhalt):
+        assert 'Das Finanzamt entscheidet in jedem Einzelfall neu.' in inhalt, (page.name, 'Hinweis zur Quote')
+assert 'zu 100 % anerkannt' in text((ROOT / 'restnutzungsdauergutachten-hannover.html').read_text())
 
 privacy = (ROOT / 'datenschutz.html').read_text()
 consent = (ROOT / 'assets/consent.js').read_text()
