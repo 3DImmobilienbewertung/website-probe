@@ -148,6 +148,14 @@ for service in ('Meta', 'Google Ads'):
 assert 'Meta' in re.search(r"bannerHTML = (.*?)bannerCSS", consent, re.S)[1], 'Cookie-Hinweis nennt Meta nicht'
 assert re.search(r"CONSENT_KEY = '([^']+)'", consent)[1] in privacy
 
+# 28.12.2026: Verkehrswertgutachten nach Honorarliste, stumme Teamschleife statt Standbild
+for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html'), ROOT / 'llms.txt']:
+    assert not re.search(r'Preis nach (dem )?(Objekt|Haus)\b', page.read_text()), (page.name, 'Preis nach Honorarliste')
+assert 'Festpreis' not in (ROOT / 'verkehrswertgutachten.html').read_text(), 'Verkehrswertgutachten ohne Festpreis'
+loop = re.search(r'class="schleife" data-gross="([^"]+)" data-klein="([^"]+)"', (ROOT / 'index.html').read_text())
+for clip, limit in zip(loop.groups(), (4_500_000, 2_000_000)):
+    assert (ROOT / clip.lstrip('/')).stat().st_size < limit, (clip, 'zu gross')
+
 # Befunde der Pruefung vom 28.12.2026
 assert re.search(r"function loadGA\(\) \{.{0,160}getConsent\(\);\s*if \(!wahl \|\| !wahl\.analytics\) return;", consent, re.S), 'Google nur nach Einwilligung'
 assert not re.search(r'^  loadGA\(\);', consent, re.M), 'loadGA darf nicht ungefragt laufen'

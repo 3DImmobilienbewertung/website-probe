@@ -163,6 +163,34 @@
     melde('video_start', { video_title: knopf.dataset.titel });
   }));
 
+  /* Stumme Schleife über dem Teamfoto: lädt erst nach der Seite und nur, wenn sie zu sehen ist.
+     Das Foto bleibt stehen bei reduzierter Bewegung, Datensparmodus oder wenn das Abspielen scheitert. */
+  const schleife = document.querySelector('.schleife');
+  const sparen = (navigator.connection && navigator.connection.saveData) || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (schleife && !sparen && 'IntersectionObserver' in window) {
+    let film, vonHand = false;
+    const baue = () => {
+      film = document.createElement('video');
+      film.muted = film.defaultMuted = film.loop = film.playsInline = true;
+      film.setAttribute('aria-hidden', 'true');
+      film.tabIndex = -1;
+      film.disablePictureInPicture = true;
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      const zustand = () => { knopf.className = film.paused ? 'steht' : ''; knopf.setAttribute('aria-label', film.paused ? 'Video abspielen' : 'Video anhalten'); };
+      knopf.addEventListener('click', () => { vonHand = !film.paused; vonHand ? film.pause() : film.play().catch(() => {}); });
+      film.addEventListener('playing', () => { schleife.classList.add('an'); zustand(); });
+      film.addEventListener('pause', zustand);
+      film.src = matchMedia('(max-width:760px)').matches ? schleife.dataset.klein : schleife.dataset.gross;
+      schleife.append(film, knopf);
+    };
+    const los = () => new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { if (!film) baue(); if (!vonHand) film.play().catch(() => {}); }
+      else if (film) film.pause();
+    }), { threshold: .15 }).observe(schleife);
+    if (document.readyState === 'complete') los(); else addEventListener('load', los);
+  }
+
   /* Handy-Leiste: ausblenden, solange ein Formular zu sehen ist */
   const leiste = document.querySelector('.leiste');
   if (leiste && 'IntersectionObserver' in window) {

@@ -137,6 +137,14 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .band figure{border-radius:var(--r);overflow:hidden;background:var(--papier-2)}
 .band img{width:100%;height:clamp(230px,40vw,560px);object-fit:cover;object-position:center 32%}
 .zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(22px,2.6vw,36px) clamp(8px,1.4vw,20px)}
+.band figure{position:relative}
+.schleife{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+.schleife.an{opacity:1;visibility:visible;transition:opacity .8s}
+.schleife video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.schleife button{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.schleife button::before{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(14,36,64,.62)}
+.schleife button::after{content:"";position:absolute;left:18px;top:17px;width:8px;height:10px;box-sizing:border-box;border:solid #fff;border-width:0 2.5px}
+.schleife button.steht::after{left:19px;width:0;height:0;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff}
 .band .zahlen{position:relative;z-index:1;margin:-46px clamp(12px,4vw,64px) 0}
 .zahlen div{padding:2px clamp(12px,2vw,28px)}
 .zahlen div+div{border-left:1px solid rgba(255,255,255,.18)}
