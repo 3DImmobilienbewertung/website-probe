@@ -33,15 +33,11 @@ home = (ROOT / 'index.html').read_text()
 assert 'three.min.js' not in home
 assert '<canvas id="scene"' not in home
 assert '<div class="mobile-cta-bar"' not in home
-# Hero seit 23.10.2026: gemeinsames Arbeitsfoto als Startbild der Diashow
-assert '<figure class="hero-figure hero-slides">' in home
-assert 'src="/assets/hero-team-besprechung-900.webp"' in home  # seit 25.10.2026 Besprechungsfoto
-assert 'class="region-directory"' in home
-assert 'aria-controls="mobileMenu" aria-expanded="false"' in home
+assert 'id="region"' in home
 ns = {'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 entries = {u.findtext('s:loc', namespaces=ns):u.findtext('s:lastmod', namespaces=ns)
            for u in ET.parse(ROOT/'sitemap.xml').findall('s:url',ns)}
-for filename in ['index.html'] + CITIES:
+for filename in CITIES:
     source = (ROOT/filename).read_text()
     page = Page(source)
     assert sum(t == 'h1' for t,a in page.tags) == 1, filename
@@ -65,4 +61,4 @@ for filename in ['index.html'] + CITIES:
         assert 'href="/checkliste-immobilienbewertung.html"' in source, filename
         assert ('href="/'+filename+'"') in home, filename
     print('PASS',filename)
-print('PASS 19 pages: identity, canonical, robots, schema, sitemap, portraits and regional links')
+print('PASS regional pages: identity, canonical, robots, schema, sitemap, portraits and regional links')

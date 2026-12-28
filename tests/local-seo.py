@@ -132,7 +132,8 @@ for article, city in [('blog/haus-bewerten-isernhagen.html', 'isernhagen'),
                       ('blog/bodenrichtwert-grossburgwedel-2026.html', 'burgwedel'),
                       ('blog/wohnung-bewerten-isernhagen-altwarmbuechen.html', 'isernhagen'),
                       ('blog/haus-verkaufen-grossburgwedel-angebotspreis.html', 'burgwedel')]:
-    for parent in ['index.html', 'blog/index.html', 'immobilienbewertung-' + city + '.html']:
+    # Seit dem Umbau 2027 verlinkt die Startseite Ratgeber nur noch ueber /blog/
+    for parent in ['blog/index.html', 'immobilienbewertung-' + city + '.html']:
         destinations = [urljoin(url_for(parent), a.get('href', '')) for a in parse(parent).find('a')]
         assert url_for(article) in destinations, (article, 'missing incoming link', parent)
 print('PASS sitemap, links/assets/anchors, schema JSON, FAQ parity, labels, local content and incoming links')

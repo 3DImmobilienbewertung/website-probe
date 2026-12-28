@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 from html.parser import HTMLParser
+from leads_pages import LEADS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,7 +17,7 @@ class Page(HTMLParser):
         self.tags.append((tag, dict(attrs)))
 
 pages = sorted(ROOT.glob('*.html')) + sorted((ROOT / 'blog').glob('*.html'))
-pages = [p for p in pages if not p.name.startswith('google')]
+pages = [p for p in pages if not p.name.startswith('google') and not (p.parent == ROOT and p.name in LEADS)]
 for path in pages:
     source = path.read_text()
     tags = Page(source).tags
@@ -48,19 +49,8 @@ NEW_GUIDES = {'altbauwohnung-bewerten-hannover.html','resthof-bewerten-schwarmst
 assert NEW_GUIDES <= {p.name for p in pages}
 GUIDES_20261025 = {'immobilienbewertung-lindwedel-hope.html', 'eigentumswohnung-bewerten-grossburgwedel.html', 'haus-bewerten-langenhagen-flughafen-lage.html', 'baugrundstueck-bewerten-wedemark.html', 'mehrfamilienhaus-bewerten-hannover-ertragswert.html', 'haus-60er-70er-bewerten-altwarmbuechen.html'}
 assert GUIDES_20261025 <= {p.name for p in pages}
-assert len(pages) == 78, len(pages)
-home = (ROOT / 'index.html').read_text()
-assert 'class="practice-strip"' not in home
-assert 'class="team-quals"' not in home
-assert 'Bei wichtigen Entscheidungen sind Sie bei uns keine Nummer.' in home
-assert 'ohne Weitergabe an externe Gutachter' in home
+assert len(pages) == 72, len(pages)  # 78 minus sechs umgebaute Seiten
 assert 'Die Originalnachweise zeigen wir Ihnen auf Anfrage.' not in (ROOT / 'ueber-uns.html').read_text()
-assert home.count('class="member-photo"') == 2
-assert home.count('src="/assets/nandino-donnarumma-20261022.webp"') == 1  # Studioportraet vom 22.10.2026
-assert home.count('src="/assets/vito-donnarumma-20260928.webp"') == 1
-hero = re.search(r'<section class="hero[ "].*?</section>', home, re.S)[0]
-assert 'src="/assets/hero-team-besprechung-900.webp"' in hero  # gemeinsames Besprechungsfoto als Startbild (seit 25.10.2026)
-assert 'office-portrait' not in hero
 for font in ('bricolage', 'hanken', 'jetbrains'):
     assert (ROOT / f'assets/{font}-latin.woff2').read_bytes()[:4] == b'wOF2'
     assert (ROOT / f'assets/{font}-OFL.txt').is_file()

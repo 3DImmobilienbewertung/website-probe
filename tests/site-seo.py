@@ -14,7 +14,7 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
 
-files = [p for p in list(ROOT.glob('*.html')) + list((ROOT/'blog').glob('*.html')) if 'brand-editorial' in p.read_text()]
+files = [p for p in list(ROOT.glob('*.html')) + list((ROOT/'blog').glob('*.html')) if re.search('brand-editorial|leads-2027', p.read_text())]
 sources = {p: p.read_text() for p in files}
 parsed = {p: Page(s) for p, s in sources.items()}
 urls = []
@@ -82,6 +82,6 @@ for path, page in parsed.items():
 assert len(titles) == len(set(titles)), 'Duplicate titles'
 assert len(business_coordinates) <= 1, 'Conflicting coordinates for the same office; verify location before publishing geo data'
 assert set(urls) == set(sitemap), 'Sitemap/public page mismatch'
-assert all(incoming[p] for p in files), 'Orphan page'
+assert all(incoming[p] for p in files if p.name != 'danke.html'), 'Orphan page'  # Danke-Seite: Weiterleitung per Skript
 assert 'Disallow: /\n' not in (ROOT/'robots.txt').read_text()
 print(f'PASS: {len(files)} pages, {len(urls)} indexable URLs, {links} local links/assets; metadata, canonical, sitemap, JSON-LD, unique IDs/titles and incoming links')

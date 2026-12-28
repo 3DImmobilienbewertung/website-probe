@@ -10,7 +10,7 @@
   'use strict';
 
   var GA_ID = 'G-XS9EQ5RSRC'; // Google Analytics 4 – 3D Immobilienbewertung
-  var CONSENT_KEY = '3dim_consent';
+  var CONSENT_KEY = '3dim_consent_2027'; // neuer Name: die Einwilligung umfasst jetzt auch die Werbe-Messung
   var CONSENT_DURATION = 365; // Tage
 
   // ─── Helper ───────────────────────────────────────────────
@@ -41,6 +41,18 @@
     'wait_for_update': 500
   });
 
+  // ─── Google Ads ───────────────────────────────────────────
+  // EINRICHTEN: Conversion-ID (AW-...) und die drei Labels aus Google Ads
+  // eintragen (Zielvorhaben -> Conversions -> Tag-Einrichtung). Leer = aus.
+  // Gemeldet wird nur nach Einwilligung.
+  var ADS_ID = '';
+  var ADS_LABEL = { formular: '', anruf: '', whatsapp: '' };
+  function meldeAds(art) {
+    var wahl = getConsent();
+    if (!ADS_ID || !ADS_LABEL[art] || !wahl || !wahl.analytics) return;
+    gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABEL[art], transport_type: 'beacon' });
+  }
+
   // ─── Load GA4 (always, but blocked by consent) ────────────
   function loadGA() {
     if (!GA_ID || GA_ID === 'G-XXXXXXXXXX') return; // Noch keine ID gesetzt
@@ -50,6 +62,7 @@
     document.head.appendChild(s);
     gtag('js', new Date());
     gtag('config', GA_ID, { 'anonymize_ip': true });
+    if (ADS_ID) gtag('config', ADS_ID);
   }
   loadGA();
 
@@ -147,6 +160,8 @@
             nutzlast.fbp = nutzlast.fbp || ck.fbp;
             nutzlast.fbc = nutzlast.fbc || ck.fbc;
             nutzlast.seite = nutzlast.seite || location.href;
+            var wahl = getConsent();
+            nutzlast.einwilligung = !!(wahl && wahl.analytics);
             init = Object.assign({}, init, { body: JSON.stringify(nutzlast) });
             arguments[1] = init;
           } catch (e) { /* kein JSON-Koerper: unveraendert weiterreichen */ }
@@ -159,6 +174,7 @@
             meldeEreignis('generate_lead', 'Lead',
               { lead_source: location.pathname },
               eventId ? { eventID: eventId } : undefined);
+            meldeAds('formular');
           }
           return res;
         });
@@ -175,11 +191,13 @@
           // Ein Anruf ist bei diesem Geschaeft ein vollwertiger Lead
           meldeEreignis('phone_call', 'Contact',
             { phone_number: href.replace('tel:', ''), link_location: location.pathname });
+          meldeAds('anruf');
         } else if (href.indexOf('mailto:info@3dimmobilienbewertung.de') === 0) {
           // nur Geschäfts-Mail – Behörden-Mail in der Datenschutzerklärung bleibt außen vor
           gtag('event', 'email_click', { link_location: location.pathname });
         } else if (href.indexOf('wa.me/') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
           gtag('event', 'whatsapp_click', { link_location: location.pathname });
+          meldeAds('whatsapp');
         }
       } catch (e2) {}
     }, true);
@@ -187,8 +205,13 @@
 
   // ─── Update consent after user choice ─────────────────────
   function updateConsent(analyticsAllowed) {
+    var stand = analyticsAllowed ? 'granted' : 'denied';
     gtag('consent', 'update', {
-      'analytics_storage': analyticsAllowed ? 'granted' : 'denied'
+      'analytics_storage': stand,
+      // Werbe-Messung erst, wenn Google Ads eingerichtet ist
+      'ad_storage': ADS_ID ? stand : 'denied',
+      'ad_user_data': ADS_ID ? stand : 'denied',
+      'ad_personalization': 'denied'
     });
     try {
       if (window.fbq) fbq('consent', analyticsAllowed ? 'grant' : 'revoke');
@@ -208,12 +231,12 @@
     '<div style="flex:1;min-width:200px;max-width:680px;">' +
     '<strong class="cb-titel" style="color:#10243D;font-size:15px;">Diese Website verwendet Cookies</strong>' +
     '<p class="cb-lang" style="margin-top:6px;line-height:1.55;color:#5C708A">' +
-    'Wir verwenden technisch notwendige Cookies sowie – mit Ihrer Einwilligung – Google Analytics zur anonymisierten Nutzungsanalyse. ' +
-    'Ihre Daten werden erst nach Zustimmung erhoben. ' +
+    'Mit Ihrer Einwilligung messen wir mit Google und Meta (Facebook, Instagram), wie die Website genutzt wird und welche Anzeigen zu Anfragen führen. ' +
+    'Dabei können Daten in die USA übertragen werden. Ohne Zustimmung setzen wir nur technisch notwendige Cookies. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutzerklärung</a>' +
     '</p>' +
     '<p class="cb-kurz" style="font-size:12.8px">' +
-    'Anonyme Statistik nur mit Ihrer Zustimmung. ' +
+    'Statistik und Werbe-Messung mit Google und Meta nur mit Ihrer Zustimmung. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutz</a>' +
     '</p></div>' +
     '<div class="cb-btns" style="display:flex;gap:10px;flex-shrink:0;flex-wrap:nowrap;">' +
@@ -253,6 +276,7 @@
 
   // ─── Show / Hide banner ────────────────────────────────────
   function showBanner() {
+    if (document.getElementById('cookie-banner')) return;
     var stil = document.createElement('style');
     stil.textContent = bannerCSS;
     document.head.appendChild(stil);
@@ -270,6 +294,9 @@
       hideBanner();
     });
   }
+
+  // Wird vom Knopf in der Datenschutzerklärung aufgerufen
+  window.cookieEinstellungen = showBanner;
 
   function hideBanner() {
     var b = document.getElementById('cookie-banner');

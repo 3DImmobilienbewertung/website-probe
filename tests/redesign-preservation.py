@@ -9,6 +9,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from collections import Counter
 import subprocess, re, json
+from leads_pages import LEADS, NEW, REBUILT
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ BASELINE = 'd838d34'
 # Ortsratgeber vom 25.10.2026
 NEW_PAGES = {'blog/immobiliengutachter-hannover-finden.html', 'blog/immobilie-geerbt-hannover-schritte.html', 'blog/grundstueck-bewerten-hannover.html', 'blog/verkehrswertgutachten-hannover.html', 'blog/gutachten-198-bewg-erbschaft-hannover.html', 'blog/immobilienbewertung-hannover-innenstadt-stadtteile.html', 'blog/eigentumswohnung-bewerten-langenhagen.html', 'blog/restnutzungsdauer-langenhagen-vermietete-immobilie.html', 'blog/immobilienbewertung-hannover-nord.html', 'blog/erbbaurecht-hannover-bewerten.html', 'blog/bodenrichtwert-hannover-abfragen.html', 'blog/mietspiegel-hannover-wohnung-bewerten.html', 'blog/denkmalgeschuetztes-haus-bewerten-hannover.html', 'blog/online-immobilienbewertung-hannover-gutachten.html', 'blog/wohnrecht-niessbrauch-immobilie-bewerten.html', 'blog/haus-bewerten-langenhagen-flughafen-lage.html', 'blog/immobilienbewertung-lindwedel-hope.html', 'blog/baugrundstueck-bewerten-wedemark.html', 'blog/haus-60er-70er-bewerten-altwarmbuechen.html', 'blog/eigentumswohnung-bewerten-grossburgwedel.html', 'blog/mehrfamilienhaus-bewerten-hannover-ertragswert.html'}
 RELEASE_DATE = '2026-10-23'
-RELEASE_DATES = {'2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13','2026-12-02'}  # Releases seit der Baseline
+RELEASE_DATES = {'2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13','2026-12-02','2026-12-28'}  # Releases seit der Baseline
 ALLOWED_LOST_LINKS = {'restnutzungsdauer-rechner.html': {'/#vorteile'}}  # broken anchor, now /#warum
 # 03.11.2026: Orts-Chip 'Hannover' zeigt auf die Startseite statt auf die LP (Hannover-Signale buendeln);
 # die LP bleibt ueber den Footer-Link 'Gutachten & Kosten' erreichbar
@@ -146,7 +147,7 @@ def protected(source, path=None):
     }
 pages=[p for p in list(ROOT.glob('*.html'))+list((ROOT/'blog').glob('*.html')) if 'brand-editorial' in p.read_text()]
 baseline_pages={p for p in subprocess.check_output(['git','ls-tree','-r','--name-only',BASELINE],cwd=ROOT,text=True).splitlines() if (p.endswith('.html') and (p.count('/')==0 or p.startswith('blog/'))) and not Path(p).name.startswith('google')}
-assert {str(p.relative_to(ROOT)) for p in pages} == baseline_pages | NEW_PAGES
+assert {str(p.relative_to(ROOT)) for p in pages} == (baseline_pages | NEW_PAGES) - LEADS
 for p in pages:
     if str(p.relative_to(ROOT)) in NEW_PAGES: continue
     relative=p.relative_to(ROOT); old=previous(relative).decode(); new=p.read_text()
@@ -155,7 +156,7 @@ for p in pages:
     assert {a['id'] for _,a in before if 'id' in a} <= {a['id'] for _,a in after if 'id' in a},(relative,'lost anchors')
     lost={a['href'] for t,a in before if t=='a' and 'href' in a} - {a['href'] for t,a in after if t=='a' and 'href' in a}
     assert lost <= ALLOWED_LOST_LINKS.get(str(relative),set()) | HANNOVER_CHIP,(relative,'lost links',lost)
-for filename in ['robots.txt','api/contact.js','assets/consent.js','assets/editorial-ui.js','assets/local-contact.js','assets/home-funnel.js']:
+for filename in ['robots.txt','assets/editorial-ui.js','assets/local-contact.js','assets/home-funnel.js']:
     current=(ROOT/filename).read_bytes()
     if filename=='robots.txt':
         # Einzige erlaubte Aenderung: /api/ (POST-Formular-Endpunkt, HTTP 405 bei GET) fuer Crawler sperren.
@@ -168,6 +169,7 @@ assert deployment['redirects'].count(redirect)==1
 assert deployment==json.loads(previous('vercel.json')),'unexpected routing/integration change'
 for p in (ROOT/'assets').iterdir():
     if str(p.relative_to(ROOT)) in PORTRAITS|OFFICE_PHOTOS:continue # Validated separately by image tests.
+    if p.name.startswith('beispiel-'):continue # Umbau 2027, geprueft in leads-2027.py
     if p.name.startswith('hero-team-besprechung-'):continue # Hero-Startbild seit 25.10.2026, geprueft in office-photography.py
     if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg','.mp4','.woff2'):
         assert p.read_bytes()==previous(p.relative_to(ROOT)),(p,'media/font changed')
@@ -176,7 +178,7 @@ def sitemap_entries(data):
     return {e.find('s:loc',ns).text:{c.tag.rsplit('}',1)[-1]:c.text for c in e} for e in ET.fromstring(data).findall('s:url',ns)}
 oldmap=sitemap_entries(previous('sitemap.xml')); newmap=sitemap_entries((ROOT/'sitemap.xml').read_bytes())
 origin='https://www.3dimmobilienbewertung.de/'
-assert set(newmap)==set(oldmap)|{origin+p for p in NEW_PAGES}
+assert set(newmap)==set(oldmap)|{origin+p for p in NEW_PAGES|NEW}
 changed=set(subprocess.check_output(['git','diff','--name-only',BASELINE],cwd=ROOT,text=True).split())
 for url,entry in oldmap.items():
     expected=dict(entry)

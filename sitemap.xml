@@ -6,7 +6,7 @@
     <loc>https://www.3dimmobilienbewertung.de/</loc>
     <priority>1.0</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 
   <!-- Themen-Landingpages (Kaufintention) -->
@@ -20,13 +20,13 @@
     <loc>https://www.3dimmobilienbewertung.de/immobilienbewertung-erbschaft.html</loc>
     <priority>0.95</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.3dimmobilienbewertung.de/immobilienbewertung-scheidung.html</loc>
     <priority>0.95</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.3dimmobilienbewertung.de/immobilienbewertung-zwangsversteigerung.html</loc>
@@ -38,7 +38,7 @@
     <loc>https://www.3dimmobilienbewertung.de/wohnungsbewertung-hannover.html</loc>
     <priority>0.90</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 
   <!-- Ueber uns / Unternehmensgeschichte -->
@@ -54,7 +54,7 @@
     <loc>https://www.3dimmobilienbewertung.de/restnutzungsdauergutachten-hannover.html</loc>
     <priority>0.95</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 
   <!-- Restnutzungsdauer- / AfA-Rechner (Tool + Dienstleistung) -->
@@ -76,7 +76,13 @@
     <loc>https://www.3dimmobilienbewertung.de/lp-haus-bewerten-hannover.html</loc>
     <priority>0.90</priority>
     <changefreq>monthly</changefreq>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://www.3dimmobilienbewertung.de/verkehrswertgutachten.html</loc>
+    <priority>0.90</priority>
+    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-28</lastmod>
   </url>
 
   <!-- Regionale Landingpages – Hannover Umland -->
@@ -383,7 +389,7 @@
   </url>
   <url>
     <loc>https://www.3dimmobilienbewertung.de/blog/verkehrswertgutachten-hannover.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.3dimmobilienbewertung.de/blog/gutachten-198-bewg-erbschaft-hannover.html</loc>
