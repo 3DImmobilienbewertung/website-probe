@@ -58,9 +58,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kopf{position:sticky;top:0;z-index:60;background:rgba(246,244,240,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--linie)}
 .kopf .wrap{display:flex;align-items:center;gap:28px;min-height:74px}
 .kopf-logo img{width:auto;height:36px}
-.kopf nav{display:flex;gap:28px;margin-inline:auto;font-size:15.5px}
-.kopf nav a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;transition:border-color .2s}
-.kopf nav a:hover{border-color:var(--gold)}
+.kopf .wrap>nav{display:flex;gap:28px;margin-inline:auto;font-size:15.5px}
+.kopf .wrap>nav a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;transition:border-color .2s}
+.kopf .wrap>nav a:hover{border-color:var(--gold)}
 .kopf-tel{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15.5px;text-decoration:none;white-space:nowrap}
 .kopf .btn{min-height:46px;padding:10px 20px;font-size:15.5px;white-space:nowrap}
 .menue{display:none;position:relative}
@@ -75,7 +75,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---- Hero ---------------------------------------------------------- */
 .hero{background:var(--papier)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,5vw,88px);align-items:center;padding-block:clamp(36px,5vw,76px) clamp(52px,6vw,92px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,5vw,88px);align-items:start;padding-block:clamp(36px,5vw,76px) clamp(52px,6vw,92px)}
 .hero .satz{margin-top:20px;font-size:clamp(1.08rem,1.45vw,1.28rem);line-height:1.5;color:var(--text-2);max-width:38ch}
 .hero-preis{margin-top:14px;font-weight:600;color:var(--navy-tief)}
 .hero-punkte{margin-top:24px;display:grid;gap:11px}
@@ -117,7 +117,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .feld input,.feld textarea{width:100%;min-height:54px;padding:13px 15px;border:1.5px solid var(--linie-form);border-radius:var(--r-klein);background:var(--weiss);font-size:16.5px;transition:border-color .16s,box-shadow .16s}
 .feld textarea{min-height:88px;resize:vertical;line-height:1.45}
 .feld :is(input,textarea):focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,54,92,.16)}
-.feld [aria-invalid=true]{border-color:var(--fehler)}
+.feld :is(input,textarea)[aria-invalid=true]{border-color:var(--fehler);box-shadow:0 0 0 3px rgba(176,42,24,.14)}
+.feld .fehler{margin-top:8px;padding:9px 12px}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .anfrage .btn{width:100%;margin-top:18px}
 .anfrage .btn[disabled]{opacity:.66;cursor:progress}
@@ -155,7 +156,7 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .reel img,.reel video{width:100%;height:100%;object-fit:cover}
 .reel img{transition:transform .7s var(--kurve)}
 .reel:hover img{transform:scale(1.035)}
-.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,36,64,0) 48%,rgba(14,36,64,.72) 74%,rgba(14,36,64,.94) 100%);pointer-events:none}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,36,64,0) 44%,rgba(14,36,64,.975) 66%,rgb(14,36,64) 78%);pointer-events:none}
 .reel.laeuft::after,.reel.laeuft .reel-text,.reel.laeuft .play{display:none}
 .reel.laeuft{cursor:auto}
 .play{position:absolute;z-index:2;right:16px;top:16px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--navy-tief);transition:transform .3s var(--kurve)}
@@ -287,7 +288,9 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .fuss-orte summary{cursor:pointer;font-weight:600;color:#fff;padding:6px 0}
 .fuss-orte ul{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px}
 .fuss-unten{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);font-size:14.5px}
-.fuss-unten div{display:flex;gap:20px}
+.fuss-unten div{display:flex;flex-wrap:wrap;gap:0 20px}
+.fuss-unten :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.fuss-raster li a{overflow-wrap:break-word;hyphens:manual}
 
 /* ---- Leiste auf dem Handy ------------------------------------------ */
 .leiste{display:none}
@@ -333,7 +336,7 @@ body.leads #cookie-banner{bottom:0!important}
 
 /* ---- Tablet -------------------------------------------------------- */
 @media(max-width:1100px){
-  .kopf nav{display:none}
+  .kopf .wrap>nav{display:none}
   .kopf-logo{margin-right:auto}
   .menue{display:block}
   .leistungen{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -392,9 +395,11 @@ body.leads #cookie-banner{bottom:0!important}
   .fuss-raster>:first-child{grid-column:1/-1}
   .leiste{position:fixed;z-index:70;left:0;right:0;bottom:0;display:grid;grid-template-columns:54px 54px minmax(0,1fr);gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--linie);transition:transform .35s var(--kurve)}
   .js .leiste.weg{transform:translateY(110%)}
+  body:has(.leiste.weg) #cookie-banner{bottom:0!important}
   .leiste .btn{min-height:52px;padding:8px 12px}
   .leiste .btn-rand{border-color:var(--linie-form)}
   .leiste svg{width:24px;height:24px}
   .leiste .btn-gold svg{width:18px;height:18px}
 }
+@media(max-width:360px){.fuss-raster{grid-template-columns:minmax(0,1fr)}}
 @media print{.leiste,.kopf,.schluss,.reels{display:none}}

@@ -148,6 +148,8 @@ def protected(source, path=None):
 pages=[p for p in list(ROOT.glob('*.html'))+list((ROOT/'blog').glob('*.html')) if 'brand-editorial' in p.read_text()]
 baseline_pages={p for p in subprocess.check_output(['git','ls-tree','-r','--name-only',BASELINE],cwd=ROOT,text=True).splitlines() if (p.endswith('.html') and (p.count('/')==0 or p.startswith('blog/'))) and not Path(p).name.startswith('google')}
 assert {str(p.relative_to(ROOT)) for p in pages} == (baseline_pages | NEW_PAGES) - LEADS
+# Schriften liegen auf dem eigenen Webspace, der Hinweis auf Google Fonts entfaellt
+ALLOWED_LOST_LINKS.setdefault('datenschutz.html',set()).add('https://developers.google.com/fonts/faq/privacy')
 for p in pages:
     if str(p.relative_to(ROOT)) in NEW_PAGES: continue
     relative=p.relative_to(ROOT); old=previous(relative).decode(); new=p.read_text()

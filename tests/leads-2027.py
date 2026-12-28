@@ -147,4 +147,19 @@ for service in ('Meta', 'Google Ads'):
     assert service in privacy, (service, 'fehlt in der Datenschutzerklaerung')
 assert 'Meta' in re.search(r"bannerHTML = (.*?)bannerCSS", consent, re.S)[1], 'Cookie-Hinweis nennt Meta nicht'
 assert re.search(r"CONSENT_KEY = '([^']+)'", consent)[1] in privacy
+
+# Befunde der Pruefung vom 28.12.2026
+assert re.search(r"function loadGA\(\) \{.{0,160}getConsent\(\);\s*if \(!wahl \|\| !wahl\.analytics\) return;", consent, re.S), 'Google nur nach Einwilligung'
+assert not re.search(r'^  loadGA\(\);', consent, re.M), 'loadGA darf nicht ungefragt laufen'
+css = (ROOT / 'assets/leads-2027.css').read_text()
+assert '.kopf nav' not in css, 'trifft auch die Liste im Handy-Menue und blendet sie aus'
+script = (ROOT / 'assets/leads-2027.js').read_text()
+assert "querySelector('[data-senden]')" in script, 'Rueckmeldung am sichtbaren Knopf'
+for name in LEADS:
+    source = (ROOT / name).read_text()
+    assert 'Anerkannt vom Finanzamt' not in source, name
+    assert 'data-cookies' in source, (name, 'Cookie-Einstellungen in der Fusszeile')
+for page in [*ROOT.glob('*.html'), *ROOT.glob('blog/*.html'), *ROOT.glob('erklaervideo/*.html')]:
+    assert not re.search(r'fonts\.(googleapis|gstatic)', page.read_text()), (page.name, 'Schriften von Google')
+
 print(f'PASS: {len(LEADS)} Seiten: Kopfdaten, Firmendaten, Formular, FAQ, Zitate, Aussagen, Medien, Anker und Ortslinks')

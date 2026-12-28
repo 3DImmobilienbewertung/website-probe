@@ -30,7 +30,14 @@
 
   // ─── Google Consent Mode v2 Default (blocked) ─────────────
   window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
+  // Ereignisse ohne Einwilligung werden verworfen, nicht vorgemerkt
+  function gtag() {
+    if (arguments[0] === 'event') {
+      var wahl = getConsent();
+      if (!wahl || !wahl.analytics) return;
+    }
+    dataLayer.push(arguments);
+  }
   window.gtag = gtag;
 
   gtag('consent', 'default', {
@@ -53,9 +60,16 @@
     gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABEL[art], transport_type: 'beacon' });
   }
 
-  // ─── Load GA4 (always, but blocked by consent) ────────────
+  // ─── GA4 erst nach Einwilligung laden ─────────────────────
+  // Vorher lud das Skript immer und schickte auch ohne Zustimmung
+  // cookielose Signale. Die Datenschutzerklärung sagt: ohne Zustimmung
+  // keine Daten an Google.
+  var gaGeladen = false;
   function loadGA() {
-    if (!GA_ID || GA_ID === 'G-XXXXXXXXXX') return; // Noch keine ID gesetzt
+    if (gaGeladen || !GA_ID || GA_ID === 'G-XXXXXXXXXX') return;
+    var wahl = getConsent();
+    if (!wahl || !wahl.analytics) return;
+    gaGeladen = true;
     var s = document.createElement('script');
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     s.async = true;
@@ -64,7 +78,18 @@
     gtag('config', GA_ID, { 'anonymize_ip': true });
     if (ADS_ID) gtag('config', ADS_ID);
   }
-  loadGA();
+
+  // Nach Ablehnung oder Widerruf: vorhandene Mess-Cookies entfernen
+  function loescheMessCookies() {
+    var teile = location.hostname.split('.');
+    var orte = [''];
+    for (var i = 0; i < teile.length - 1; i++) orte.push(';domain=.' + teile.slice(i).join('.'));
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name)) return;
+      orte.forEach(function (o) { document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/' + o; });
+    });
+  }
 
   // ─── Meta-Pixel (Facebook / Instagram) ────────────────────
   // Ohne Pixel kann Meta die Kampagne nicht auf Anfragen optimieren:
@@ -134,8 +159,8 @@
   };
 
   // ─── Lead-Event-Tracking (Schlüsselereignisse) ────────────
-  // Misst echte Lead-Aktionen statt nur Seitenaufrufe. Consent Mode v2
-  // regelt die DSGVO-konforme (cookieless bei Ablehnung) Erhebung automatisch.
+  // Misst echte Lead-Aktionen statt nur Seitenaufrufe. Gemeldet
+  // wird nur nach Einwilligung (siehe gtag oben).
   //   • generate_lead  → jeder erfolgreiche Formular-/Funnel-Versand (HTTP 200 von /api/contact)
   //   • phone_call     → Klick auf eine Telefonnummer (Anruf-Intent), auf allen Seiten
   (function () {
@@ -217,7 +242,8 @@
       if (window.fbq) fbq('consent', analyticsAllowed ? 'grant' : 'revoke');
     } catch (e) {}
     setCookie(CONSENT_KEY, JSON.stringify({ analytics: analyticsAllowed, ts: Date.now() }), CONSENT_DURATION);
-    if (analyticsAllowed) ladeMetaPixel();
+    window['ga-disable-' + GA_ID] = !analyticsAllowed;
+    if (analyticsAllowed) { loadGA(); ladeMetaPixel(); } else loescheMessCookies();
   }
 
   // ─── Banner HTML ───────────────────────────────────────────

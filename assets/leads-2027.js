@@ -18,7 +18,7 @@
     const schritte = [...form.querySelectorAll('.schritt')];
     const balken = box.querySelector('.fortschritt i');
     const text = box.querySelector('.fortschritt span');
-    const senden = form.querySelector('[type=submit]');
+    const senden = form.querySelector('[data-senden]');
     const sendenText = senden.innerHTML;
     const fehler = form.querySelector('.fehler');
     const feld = name => form.elements[name];
@@ -51,8 +51,15 @@
       const f = feld(name);
       f.setAttribute('aria-invalid', 'true');
       fehler.textContent = nachricht;
+      f.closest('.feld').append(fehler); // direkt am Feld, sonst liegt der Hinweis hinter der Tastatur
       fehler.hidden = false;
       f.focus();
+    }
+    function bereit() {
+      laeuft = false;
+      senden.disabled = false;
+      senden.innerHTML = sendenText;
+      box.removeAttribute('aria-busy');
     }
     function frei() {
       fehler.hidden = true;
@@ -109,24 +116,33 @@
         // Kurzer Vorlauf, damit die Messung das Ereignis noch abschicken kann
         setTimeout(() => { location.href = '/danke.html'; }, 400);
       } catch (_) {
-        laeuft = false;
-        senden.disabled = false;
-        senden.innerHTML = sendenText;
-        box.removeAttribute('aria-busy');
+        bereit();
+        senden.before(fehler);
         fehler.textContent = 'Das hat leider nicht geklappt. Ihre Eingaben sind noch da. Bitte versuchen Sie es erneut oder rufen Sie uns an: 0174 744 5452.';
         fehler.hidden = false;
         fehler.focus();
       } finally { clearTimeout(uhr); }
     });
 
+    // Anliegen von einer Karte übernehmen, auch wenn es dafür keine Kachel gibt
+    box.addEventListener('anliegen', e => {
+      if (laeuft) return;
+      beginn(); frei();
+      werte.anlass = e.detail;
+      zeige(2, true);
+    });
+    // Zurück-Taste nach dem Absenden: Der Browser zeigt die alte Seite, das Formular muss wieder gehen
+    addEventListener('pageshow', e => { if (e.persisted) bereit(); });
+
     zeige(werte.anlass ? 2 : 1, false);
   });
 
   /* Leistungskarten: Klick auf „Anfragen“ wählt das Anliegen im Formular vor */
   document.querySelectorAll('a[data-anlass]').forEach(a => a.addEventListener('click', () => {
-    const kachel = document.querySelector(`.hero .kachel[data-feld="anlass"][data-wert="${CSS.escape(a.dataset.anlass)}"]`);
-    if (kachel) kachel.click();
+    const box = document.querySelector('.hero .anfrage');
+    if (box) box.dispatchEvent(new CustomEvent('anliegen', { detail: a.dataset.anlass }));
   }));
+  document.querySelectorAll('[data-cookies]').forEach(k => k.addEventListener('click', () => { if (window.cookieEinstellungen) window.cookieEinstellungen(); }));
 
   /* Videos: erst beim Antippen laden */
   document.querySelectorAll('.reel').forEach(knopf => knopf.addEventListener('click', () => {
