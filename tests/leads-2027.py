@@ -103,18 +103,21 @@ for name in sorted(LEADS):
 
     # Aussagen
     for term in ('Ingenieurkammer', 'Meyse', 'Carestone', 'Immo Group', 'Pro Immobilia', 'Bekannt aus', 'vereidigt', 'TÜV',
+                 'Energieberatung', 'Energieeffizienz',  # 28.12.2026: vom Inhaber herausgenommen
                  'gerichtsfest', 'Gerichtsfest', 'vom Finanzamt anerkannt', 'wir sind zertifiziert', 'eingetragen'):
         assert term not in visible, (name, term)
     for sentence in re.split(r'(?<=[.?])\s', visible):
         if re.search(r'zertifiziert|öffentlich bestellt', sentence):
             assert re.search(r'Partner|Verlangt|verlangt|Muss der Gutachter', sentence), (name, sentence)
-        if 'Energieeffizienz-Expert' in sentence:
-            assert 'Partner' in sentence, (name, sentence)
     if 'ohne Gutachten' in visible:
         assert 'Über die Anerkennung entscheidet das Finanzamt.' in visible, name
     if '/assets/video/steuern.mp4' in source:
         assert 'Ob und wie viel Steuern Sie sparen, hängt von' in visible, (name, 'Hinweis zum Steuer-Video')
     assert 'kurzgutachten.mp4' not in source, (name, 'Video sagt Anerkennung zu')
+
+    # Beispiele fuer Verkehrswertgutachten: nur Eckdaten, keine Betraege (Vorgabe Inhaber 28.12.2026)
+    for case in re.findall(r'<article class="fall fall-wert.*?</article>', source, re.S):
+        assert '€' not in case, (name, 'Betrag im Bewertungsbeispiel')
 
     # Medien
     for tag in re.findall(r'<img[^>]+>', source):

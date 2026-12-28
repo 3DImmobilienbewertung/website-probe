@@ -26,12 +26,12 @@ body{margin:0;background:var(--weiss);color:var(--text);font:400 17px/1.6 var(--
 img,video,svg{display:block;max-width:100%}
 img{height:auto}
 a{color:inherit}
-h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
 ul,ol{padding:0;list-style:none}
-h1,h2,h3{overflow-wrap:break-word;font-family:var(--display);font-weight:500;letter-spacing:-.018em;text-wrap:balance}
+h1,h2,h3,h4{overflow-wrap:break-word;font-family:var(--display);font-weight:500;letter-spacing:-.018em;text-wrap:balance}
 h1{font-size:clamp(2.25rem,3.9vw,3.4rem);line-height:1.06;hyphens:manual}
 h2{font-size:clamp(1.9rem,3.5vw,3rem);line-height:1.08}
-h3{font-size:1.32rem;line-height:1.22;letter-spacing:-.01em}
+h3,h4{font-size:1.32rem;line-height:1.22;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
 [hidden]{display:none!important}
@@ -173,6 +173,8 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 /* ---- Leistungen ---------------------------------------------------- */
 .leistungen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.5vw,22px)}
 .leistungen.zwei-karten{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Fuenf Karten: oben drei, unten zwei breite, ohne Luecke */
+@media(min-width:1101px){.leistungen.fuenf{grid-template-columns:repeat(6,minmax(0,1fr))}.leistungen.fuenf>*{grid-column:span 2}.leistungen.fuenf>:nth-child(n+4){grid-column:span 3}}
 .leistung{display:flex;flex-direction:column;background:var(--weiss);border-radius:var(--r);padding:clamp(22px,2.2vw,32px);transition:box-shadow .3s,transform .3s var(--kurve)}
 .ab:not(.ab-papier) .leistung{background:var(--papier)}
 .leistung:hover{box-shadow:0 22px 50px -20px rgba(14,36,64,.28);transform:translateY(-3px)}
@@ -199,7 +201,13 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .fall-gross img{width:100%;height:100%;min-height:280px;object-fit:cover}
 .fall-gross>div{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3.4vw,52px)}
 .fall .ort{font-size:15px;color:#B9C6D6}
-.fall h3{margin-top:4px}
+.fall h3,.fall h4{margin-top:4px}
+.faelle-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fall .anlass{margin-top:22px;font:500 clamp(1.6rem,2.2vw,2.05rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--gold-hell)}
+.fall .anlass small{display:block;margin-bottom:6px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:#D5DEE9}
+.gruppe{margin-bottom:clamp(16px,1.6vw,24px);font-size:clamp(1.45rem,2.1vw,1.9rem);color:#fff}
+.gruppe-2{margin:clamp(44px,5vw,72px) 0 8px}
+.gruppe-text{max-width:62ch;margin-bottom:clamp(16px,1.6vw,24px);color:#C8D3E0}
 .fall .jahre{margin-top:22px;font:500 clamp(2.4rem,3.8vw,3.5rem)/1 var(--display);letter-spacing:-.03em;color:var(--gold-hell)}
 .fall .jahre small{display:block;margin-top:8px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:#D5DEE9}
 .balken{margin-top:24px;display:grid;gap:10px;font-size:14.5px}
@@ -327,6 +335,7 @@ body.leads #cookie-banner{bottom:0!important}
   .kopf-logo{margin-right:auto}
   .menue{display:block}
   .leistungen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .leistungen.fuenf>:last-child{grid-column:1/-1}
   .faelle{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fuss-raster{grid-template-columns:1fr 1fr}
 }
@@ -369,7 +378,9 @@ body.leads #cookie-banner{bottom:0!important}
   .zahlen div:nth-child(3){border-left:0}
   .band .zahlen{margin:-28px 0 0}
   .leistungen,.leistungen.zwei-karten,.ablauf{grid-template-columns:1fr}
-  .faelle,.faelle-3{grid-template-columns:1fr}
+  .faelle,.faelle-2,.faelle-3{grid-template-columns:1fr}
+  .fall-wert .anlass{margin-top:14px}
+  .fall-wert .extra{padding-top:12px}
   .fall-gross{grid-template-columns:1fr}
   .fall-gross img{min-height:0;height:210px}
   .video-solo,.zusage .raster{grid-template-columns:minmax(0,1fr)}
