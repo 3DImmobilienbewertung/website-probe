@@ -203,35 +203,35 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .nachsatz{margin-top:24px;color:var(--text-2);font-size:15.5px;max-width:70ch}
 
 /* ---- Beispiele: ohne / mit Gutachten -------------------------------- */
-.ab-navy{background:var(--navy-tief);color:#fff}
-.ab-navy .lead{color:#C8D3E0}
+.ab-beispiele{background:var(--weiss)}
+.ab-beispiele+#ablauf{background:var(--papier)}
 .faelle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.5vw,22px)}
 .faelle-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fall{overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.17);border-radius:var(--r);padding:clamp(20px,2vw,30px);background:rgba(255,255,255,.035)}
+.fall{overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--linie);border-radius:var(--r);padding:clamp(20px,2vw,30px);background:var(--papier)}
 .fall-gross{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:0;overflow:hidden}
 .fall-gross img{width:100%;height:100%;min-height:280px;object-fit:cover}
 .fall-gross>div{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3.4vw,52px)}
-.fall .foto{display:block;width:calc(100% + 2*clamp(20px,2vw,30px));max-width:none;height:auto;aspect-ratio:3/2;object-fit:cover;margin:calc(-1*clamp(20px,2vw,30px)) calc(-1*clamp(20px,2vw,30px)) 20px;background:rgba(255,255,255,.06)}
+.fall .foto{display:block;width:calc(100% + 2*clamp(20px,2vw,30px));max-width:none;height:auto;aspect-ratio:3/2;object-fit:cover;margin:calc(-1*clamp(20px,2vw,30px)) calc(-1*clamp(20px,2vw,30px)) 20px;background:var(--papier-2)}
 .fall-gross .foto{width:100%;height:100%;margin:0;aspect-ratio:auto}
-.fall .ort{font-size:15px;color:#B9C6D6}
+.fall .ort{font-size:15px;color:var(--text-2)}
 .fall h3,.fall h4{margin-top:4px}
 .faelle-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.fall .anlass{margin-top:22px;font:500 clamp(1.6rem,2.2vw,2.05rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--gold-hell)}
-.fall .anlass small{display:block;margin-bottom:6px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:#D5DEE9}
-.gruppe{margin-bottom:clamp(16px,1.6vw,24px);font-size:clamp(1.45rem,2.1vw,1.9rem);color:#fff}
+.fall .anlass{margin-top:22px;font:500 clamp(1.6rem,2.2vw,2.05rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--gold-text)}
+.fall .anlass small{display:block;margin-bottom:6px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:var(--text-2)}
+.gruppe{margin-bottom:clamp(16px,1.6vw,24px);font-size:clamp(1.45rem,2.1vw,1.9rem)}
 .gruppe-2{margin:clamp(44px,5vw,72px) 0 8px}
-.gruppe-text{max-width:62ch;margin-bottom:clamp(16px,1.6vw,24px);color:#C8D3E0}
-.fall .jahre{margin-top:22px;font:500 clamp(2.4rem,3.8vw,3.5rem)/1 var(--display);letter-spacing:-.03em;color:var(--gold-hell)}
-.fall .jahre small{display:block;margin-top:8px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:#D5DEE9}
+.gruppe-text{max-width:62ch;margin-bottom:clamp(16px,1.6vw,24px);color:var(--text-2)}
+.fall .jahre{margin-top:22px;font:500 clamp(2.4rem,3.8vw,3.5rem)/1 var(--display);letter-spacing:-.03em;color:var(--gold-text)}
+.fall .jahre small{display:block;margin-top:8px;font:400 15px/1.35 var(--lauf);letter-spacing:0;color:var(--text-2)}
 .balken{margin-top:24px;display:grid;gap:10px;font-size:14.5px}
-.balken div{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;color:#C8D3E0}
+.balken div{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;color:var(--text-2)}
 .balken div i{grid-column:1/-1;order:3}
-.balken i{display:block;height:10px;border-radius:10px;background:rgba(255,255,255,.3);width:calc(var(--w)*1%)}
+.balken i{display:block;height:10px;border-radius:10px;background:#B4BDC8;width:calc(var(--w)*1%)}
 .balken .mit i{background:var(--gold)}
-.balken b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.fall .extra{margin-top:auto;padding-top:20px;font-size:15px;line-height:1.5;color:#C8D3E0}
-.fall .marke{align-self:flex-start;margin-top:20px;padding:6px 12px;border-radius:8px;background:rgba(227,200,135,.16);color:var(--gold-hell);font-weight:600;font-size:14px}
-.ab-navy .nachsatz{color:#AEBCCD}
+.balken b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.fall .extra{margin-top:auto;padding-top:20px;font-size:15px;line-height:1.5;color:var(--text-2)}
+.fall .marke{align-self:flex-start;margin-top:20px;padding:6px 12px;border-radius:8px;background:rgba(201,162,75,.16);color:#6B5119;font-weight:600;font-size:14px}
+.ab-beispiele .nachsatz{color:var(--text-2)}
 
 /* ---- Ablauf -------------------------------------------------------- */
 .ablauf{counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
