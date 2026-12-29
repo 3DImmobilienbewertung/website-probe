@@ -66,7 +66,7 @@ for name in sorted(LEADS):
     assert '/assets/leads-2027.css?v=' in source and '/assets/leads-2027.js?v=' in source and '/assets/consent.js?v=' in source, name
 
     if name in REBUILT:
-        assert head_values(source) == head_values(old(name)), (name, 'Kopfdaten veraendert')
+        assert head_values(source) == head_values(old(name).replace('102 Google-Bewertungen', '103 Google-Bewertungen')), (name, 'Kopfdaten veraendert')
         business = lambda s: [e for e in entities(s) if e.get('name') == '3D Immobilienbewertung' and e.get('@type') != 'WebSite']
         assert business(source) == business(old(name)), (name, 'Firmendaten veraendert')
     if name in THANKS:
