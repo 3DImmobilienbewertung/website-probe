@@ -245,7 +245,7 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .koepfe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(12px,1.5vw,22px)}
 /* Name, Abschluss und Zitat stehen bei beiden immer auf gleicher Hoehe */
 @supports (grid-template-rows:subgrid){.koepfe .kopfbild{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}}
-@media(max-width:640px){.koepfe .kopfbild b{word-spacing:100vw}}
+@media(max-width:1000px){.koepfe .kopfbild b{word-spacing:100vw}}
 .kopfbild img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:var(--r);background:var(--papier-2)}
 .vorstellung .team p:not(.lead):not(.zitat){margin-top:14px;max-width:56ch;color:var(--text-2)}
 .kopfbild .zitat{margin-top:12px;padding-left:12px;border-left:2px solid var(--gold);font-size:15.5px;line-height:1.45;color:var(--navy-tief)}
@@ -462,3 +462,6 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 .nachweise b{font:500 1.18rem/1.3 var(--display)}
 .nachweise span{color:var(--text-2)}
 @media(max-width:640px){.nachweise li{grid-template-columns:minmax(0,1fr)}}
+/* Portraets im Querformat und auf Tablets nicht groesser zeigen, als die Aufnahme hergibt */
+.koepfe{max-width:640px}
+@media(min-width:641px) and (max-width:1000px){.team{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,40px);align-items:start}}
