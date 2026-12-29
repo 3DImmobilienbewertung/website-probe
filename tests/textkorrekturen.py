@@ -33,7 +33,7 @@ KORREKTUREN = {
  'immobilienbewertung-kauf-verkauf.html': [
   ('Für Finanzamt, Gericht und Bank erstellt', 'Zweck und Anforderungen vorab geklärt'),
   ('zur Vorlage bei Finanzamt, Gerichten und Banken.', 'die Anforderungen der empfangenden Stelle klären wir vorab.'),
-  ('data-count="15">0</div><div class="l">Jahre Erfahrung', 'data-count="102">0</div><div class="l">Google-Bewertungen'),
+  ('data-count="15">0</div><div class="l">Jahre Erfahrung', 'data-count="103">0</div><div class="l">Google-Bewertungen'),
   ('data-count="100">0</div><div class="l">% Normkonform', 'data-count="2">0</div><div class="l">Gutachter, persönlich vor Ort')],
  'blog/immobilie-erben-steuern.html': [
   ('Das Finanzamt setzt den Bedarfswert oft 15–30 % zu hoch an. Ein Gegengutachten vom Sachverständigen spart oft tausende Euro Steuer.', 'Der Bedarfswert des Finanzamts kann über dem echten Marktwert liegen. Wie Sie das mit einem Gutachten nachweisen.'),

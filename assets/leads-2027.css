@@ -242,7 +242,10 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,6vw,100px);align-items:center}
 .team .lead{margin-top:18px}
 .team .link{display:inline-block;margin-top:24px}
-.koepfe{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,22px)}
+.koepfe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(12px,1.5vw,22px)}
+/* Name, Abschluss und Zitat stehen bei beiden immer auf gleicher Hoehe */
+@supports (grid-template-rows:subgrid){.koepfe .kopfbild{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}}
+@media(max-width:640px){.koepfe .kopfbild b{word-spacing:100vw}}
 .kopfbild img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:var(--r);background:var(--papier-2)}
 .vorstellung .team p:not(.lead):not(.zitat){margin-top:14px;max-width:56ch;color:var(--text-2)}
 .kopfbild .zitat{margin-top:12px;padding-left:12px;border-left:2px solid var(--gold);font-size:15.5px;line-height:1.45;color:var(--navy-tief)}
@@ -417,7 +420,7 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
   .wege{grid-template-columns:1fr}
   .fuss-raster{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}
   .fuss-raster>:first-child{grid-column:1/-1}
-  .leiste{position:fixed;z-index:70;left:0;right:0;bottom:0;display:grid;grid-template-columns:54px 54px minmax(0,1fr);gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--linie);transition:transform .35s var(--kurve)}
+  .leiste{position:fixed;z-index:70;left:0;right:0;bottom:0;display:grid;grid-template-columns:54px 54px minmax(0,1fr);gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--linie);transition:transform .35s var(--kurve)}
   .js .leiste.weg{transform:translateY(110%)}
   body:has(.leiste.weg) #cookie-banner{bottom:0!important}
   .leiste .btn{min-height:52px;padding:8px 12px}
