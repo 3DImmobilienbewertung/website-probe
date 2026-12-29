@@ -45,6 +45,10 @@ for name in sorted(LEADS):
             with Image.open(f) as pic:assert pic.format=='WEBP' and pic.width==int(d[:-1]) and 'exif' not in pic.info
         count+=1
 assert count>=60,count
+for n in ('nandino','vito'):
+    f=ROOT/f'assets/{n}-donnarumma-kopf-20261229.webp'
+    with Image.open(f) as pic:assert pic.format=='WEBP' and pic.size==(160,200) and 'exif' not in pic.info
+for f in ROOT.glob('*.html'):assert 'donnarumma-20261022' not in f.read_text() and 'donnarumma-20260928' not in f.read_text(),(f,'altes Portraet')
 for name in ('team-1.webp','team-2.webp','team-1.jpg','team-2.jpg'):
     assert (ROOT/'assets'/name).read_bytes()==subprocess.check_output(['git','show','95d254a:assets/'+name],cwd=ROOT)
 print(f'PASS: {count} correctly labelled portraits on rebuilt pages, dimensions and WebP budgets, original assets retained')

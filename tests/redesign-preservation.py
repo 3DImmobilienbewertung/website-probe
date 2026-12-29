@@ -175,7 +175,7 @@ assert deployment==json.loads(previous('vercel.json')),'unexpected routing/integ
 for p in (ROOT/'assets').iterdir():
     if str(p.relative_to(ROOT)) in PORTRAITS|OFFICE_PHOTOS:continue # Validated separately by image tests.
     if p.name.startswith('beispiel-'):continue # Umbau 2027, geprueft in leads-2027.py
-    if '-im-haus-20261229' in p.name:continue # Portraets aus dem Video, geprueft in portraits.py
+    if '-im-haus-20261229' in p.name or '-kopf-20261229' in p.name:continue # Portraets aus dem Video, geprueft in portraits.py
     if p.name.startswith('hero-team-besprechung-'):continue # Hero-Startbild seit 25.10.2026, geprueft in office-photography.py
     if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg','.mp4','.woff2'):
         assert p.read_bytes()==previous(p.relative_to(ROOT)),(p,'media/font changed')
