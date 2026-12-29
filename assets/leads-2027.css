@@ -90,8 +90,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .google:hover span span{text-decoration:underline}
 .gesichter{display:flex;align-items:center;gap:12px;font-size:14.5px;line-height:1.35;color:var(--text-2)}
 .gesichter div{display:flex}
-.gesichter img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 12%;border:3px solid var(--papier);background:var(--papier-2)}
-.gesichter img+img{margin-left:-14px}
+.gesichter img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid var(--papier);background:var(--papier-2)}
+.gesichter img+img{margin-left:-8px}
 
 /* ---- Anfrageformular ----------------------------------------------- */
 .anfrage{position:relative;background:var(--weiss);border-radius:var(--r);box-shadow:0 1px 0 var(--linie),0 30px 70px -18px rgba(14,36,64,.24);padding:clamp(20px,2.4vw,34px);text-align:left;color:var(--text)}
