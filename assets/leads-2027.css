@@ -429,3 +429,33 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 @media print{.leiste,.kopf,.schluss,.reels{display:none}}
 
 @media(max-width:760px){.band img{aspect-ratio:8/9}}
+
+/* ---- Ortsseiten (29.12.2026) ---------------------------------------- */
+.lokal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.lokal>div{padding-top:22px;border-top:2px solid var(--gold)}
+.lokal p{margin-top:10px;color:var(--text-2)}
+.brw-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,100px);align-items:start}
+.brw-raster .lead{margin-top:18px}
+.brw-raster .btn{margin-top:28px}
+.brw{width:100%;border-collapse:collapse}
+.brw th{padding:0 0 12px;text-align:left;font-weight:600;font-size:15px;color:var(--text-2)}
+.brw td{padding:13px 0;border-top:1px solid var(--linie)}
+.brw th:last-child,.brw td:last-child{padding-left:16px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.brw td:last-child{font-weight:600;color:var(--navy)}
+.brw-mehr summary{min-height:48px;padding:13px 0;border-top:1px solid var(--linie);font-weight:600;cursor:pointer}
+.brw-mehr thead{display:none}
+.quelle{margin-top:16px;font-size:14px;line-height:1.5;color:var(--text-2)}
+.ab-knapp{padding-block:clamp(44px,5vw,72px)}
+.vermietet .lead{margin-top:16px;max-width:68ch}
+.faelle-1{grid-template-columns:minmax(0,1fr)}
+@media(min-width:801px){
+  .faelle-1 .fall{position:relative;justify-content:center;min-height:400px;padding:clamp(28px,3vw,48px);padding-left:calc(52% + clamp(28px,4vw,64px))}
+  .faelle-1 .fall .foto{position:absolute;inset:0 auto 0 0;width:52%;height:100%;margin:0;aspect-ratio:auto}
+  .faelle-1 .fall .extra{margin-top:0}
+}
+@media(max-width:800px){.lokal,.brw-raster,.faelle-1{grid-template-columns:minmax(0,1fr)}}
+.nachweise{border-bottom:1px solid var(--linie)}
+.nachweise li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px clamp(24px,4vw,64px);padding:20px 0;border-top:1px solid var(--linie)}
+.nachweise b{font:500 1.18rem/1.3 var(--display)}
+.nachweise span{color:var(--text-2)}
+@media(max-width:640px){.nachweise li{grid-template-columns:minmax(0,1fr)}}

@@ -49,7 +49,7 @@ NEW_GUIDES = {'altbauwohnung-bewerten-hannover.html','resthof-bewerten-schwarmst
 assert NEW_GUIDES <= {p.name for p in pages}
 GUIDES_20261025 = {'immobilienbewertung-lindwedel-hope.html', 'eigentumswohnung-bewerten-grossburgwedel.html', 'haus-bewerten-langenhagen-flughafen-lage.html', 'baugrundstueck-bewerten-wedemark.html', 'mehrfamilienhaus-bewerten-hannover-ertragswert.html', 'haus-60er-70er-bewerten-altwarmbuechen.html'}
 assert GUIDES_20261025 <= {p.name for p in pages}
-assert len(pages) == 72, len(pages)  # 78 minus sechs umgebaute Seiten
+assert len(pages) == 47, len(pages)  # 78 minus 31 umgebaute Seiten
 assert 'Die Originalnachweise zeigen wir Ihnen auf Anfrage.' not in (ROOT / 'ueber-uns.html').read_text()
 for font in ('bricolage', 'hanken', 'jetbrains'):
     assert (ROOT / f'assets/{font}-latin.woff2').read_bytes()[:4] == b'wOF2'

@@ -19,7 +19,7 @@ BASELINE = 'd838d34'
 # Ortsratgeber vom 25.10.2026
 NEW_PAGES = {'blog/immobiliengutachter-hannover-finden.html', 'blog/immobilie-geerbt-hannover-schritte.html', 'blog/grundstueck-bewerten-hannover.html', 'blog/verkehrswertgutachten-hannover.html', 'blog/gutachten-198-bewg-erbschaft-hannover.html', 'blog/immobilienbewertung-hannover-innenstadt-stadtteile.html', 'blog/eigentumswohnung-bewerten-langenhagen.html', 'blog/restnutzungsdauer-langenhagen-vermietete-immobilie.html', 'blog/immobilienbewertung-hannover-nord.html', 'blog/erbbaurecht-hannover-bewerten.html', 'blog/bodenrichtwert-hannover-abfragen.html', 'blog/mietspiegel-hannover-wohnung-bewerten.html', 'blog/denkmalgeschuetztes-haus-bewerten-hannover.html', 'blog/online-immobilienbewertung-hannover-gutachten.html', 'blog/wohnrecht-niessbrauch-immobilie-bewerten.html', 'blog/haus-bewerten-langenhagen-flughafen-lage.html', 'blog/immobilienbewertung-lindwedel-hope.html', 'blog/baugrundstueck-bewerten-wedemark.html', 'blog/haus-60er-70er-bewerten-altwarmbuechen.html', 'blog/eigentumswohnung-bewerten-grossburgwedel.html', 'blog/mehrfamilienhaus-bewerten-hannover-ertragswert.html'}
 RELEASE_DATE = '2026-10-23'
-RELEASE_DATES = {'2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13','2026-12-02','2026-12-28'}  # Releases seit der Baseline
+RELEASE_DATES = {'2026-12-29','2026-10-23', '2026-10-25', '2026-11-03', '2026-11-04','2026-11-05','2026-11-08','2026-11-09','2026-11-10','2026-11-13','2026-12-02','2026-12-28'}  # Releases seit der Baseline
 ALLOWED_LOST_LINKS = {'restnutzungsdauer-rechner.html': {'/#vorteile'}}  # broken anchor, now /#warum
 # 03.11.2026: Orts-Chip 'Hannover' zeigt auf die Startseite statt auf die LP (Hannover-Signale buendeln);
 # die LP bleibt ueber den Footer-Link 'Gutachten & Kosten' erreichbar
@@ -175,6 +175,7 @@ assert deployment==json.loads(previous('vercel.json')),'unexpected routing/integ
 for p in (ROOT/'assets').iterdir():
     if str(p.relative_to(ROOT)) in PORTRAITS|OFFICE_PHOTOS:continue # Validated separately by image tests.
     if p.name.startswith('beispiel-'):continue # Umbau 2027, geprueft in leads-2027.py
+    if '-im-haus-20261229' in p.name:continue # Portraets aus dem Video, geprueft in portraits.py
     if p.name.startswith('hero-team-besprechung-'):continue # Hero-Startbild seit 25.10.2026, geprueft in office-photography.py
     if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg','.mp4','.woff2'):
         assert p.read_bytes()==previous(p.relative_to(ROOT)),(p,'media/font changed')

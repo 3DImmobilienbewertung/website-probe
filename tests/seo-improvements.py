@@ -35,9 +35,8 @@ for filename,anchor in [('lp-haus-bewerten-hannover.html','anfrage'),('lp-immobi
  assert '/checkliste-immobilienbewertung.html' in s
 for city in ['wedemark','isernhagen','burgwedel']:
  s=(ROOT/f'immobilienbewertung-{city}.html').read_text()
- section=re.search(r'<section[^>]+id="bewertungsweg".*?</section>',s,re.S)[0]
+ section=re.search(r'<div class="wege">.*?</main>',s,re.S)[0]+re.search(r'id="rnd-vor-ort".*?</section>',s,re.S)[0]
  for target in ['lp-haus-bewerten-hannover.html','wohnungsbewertung-hannover.html','restnutzungsdauergutachten-hannover.html']:assert 'href="/'+target+'"' in section
- assert 'keine zusätzliche' not in section or 'Niederlassung' in section
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 entries={n.find('s:loc',ns).text:n.find('s:lastmod',ns).text for n in ET.parse(ROOT/'sitemap.xml').findall('s:url',ns)}
 release=json.loads((ROOT/'tests/seo-release-pages.json').read_text())

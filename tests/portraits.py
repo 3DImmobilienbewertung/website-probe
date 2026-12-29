@@ -34,7 +34,17 @@ for p in ROOT.glob('*.html'):
                 fn,d=part.strip().split();pic=Image.open(ROOT/fn.lstrip('/'))
                 assert pic.format=='WEBP' and pic.width==int(a['width'])*int(d[:-1].rstrip('x') or 1)
         count+=1
-assert (pages,count)==(19,38),(pages,count)  # ohne die Seiten des Umbaus 2027
+assert (pages,count)==(0,0),(pages,count)  # seit 29.12.2026 alle im Aufbau 2027
+for name in sorted(LEADS):
+    for a in Page((ROOT/name).read_text()).images:
+        if 'im-haus-20261229' not in a.get('src',''):continue
+        person='Nandino' if 'nandino-' in a['src'] else 'Vito'
+        assert a['alt'].startswith(person+' Donnarumma'),name
+        for part in a['srcset'].split(','):
+            fn,d=part.strip().split();f=ROOT/fn.lstrip('/');assert f.stat().st_size<80000
+            with Image.open(f) as pic:assert pic.format=='WEBP' and pic.width==int(d[:-1]) and 'exif' not in pic.info
+        count+=1
+assert count>=60,count
 for name in ('team-1.webp','team-2.webp','team-1.jpg','team-2.jpg'):
     assert (ROOT/'assets'/name).read_bytes()==subprocess.check_output(['git','show','95d254a:assets/'+name],cwd=ROOT)
-print(f'PASS: {count} correctly labelled portraits on {pages} pages, dimensions and WebP budgets, original assets retained')
+print(f'PASS: {count} correctly labelled portraits on rebuilt pages, dimensions and WebP budgets, original assets retained')

@@ -42,8 +42,8 @@ for filename in CITIES:
     page = Page(source)
     assert sum(t == 'h1' for t,a in page.tags) == 1, filename
     assert page.schemas, filename
-    assert any(t == 'body' and 'brand-editorial' in a.get('class','') for t,a in page.tags), filename
-    assert any(t == 'link' and a.get('href','').startswith('/assets/brand-editorial.css?') for t,a in page.tags), filename
+    # seit 29.12.2026 im Aufbau 2027
+    assert any(t == 'link' and a.get('href','').startswith('/assets/leads-2027.css?') for t,a in page.tags), filename
     assert not any(t == 'link' and 'fonts.googleapis.com' in a.get('href','') for t,a in page.tags), filename
     expected = ORIGIN + ('/' if filename == 'index.html' else '/' + filename)
     assert [a['href'] for t,a in page.tags if t=='link' and a.get('rel')=='canonical'] == [expected], filename
@@ -56,7 +56,7 @@ for filename in CITIES:
         if t in ('img','script') and a.get('src','').startswith('/assets/'):
             assert (ROOT / urlparse(a['src']).path.lstrip('/')).is_file(), (filename,a)
     if filename in CITIES:
-        assert 'class="region-people"' in source, filename
+        assert 'id="team"' in source and 'id="lokale-bewertung"' in source, filename
         assert 'href="/#region"' in source, filename
         assert 'href="/checkliste-immobilienbewertung.html"' in source, filename
         assert ('href="/'+filename+'"') in home, filename
