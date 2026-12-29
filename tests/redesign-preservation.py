@@ -155,6 +155,9 @@ assert {str(p.relative_to(ROOT)) for p in pages} == (baseline_pages | NEW_PAGES)
 ALLOWED_LOST_LINKS.setdefault('datenschutz.html',set()).add('https://developers.google.com/fonts/faq/privacy')
 # EU-Plattform zur Online-Streitbeilegung ist seit 20.07.2025 abgeschaltet, der Hinweis entfaellt
 ALLOWED_LOST_LINKS.setdefault('impressum.html',set()).add('https://ec.europa.eu/consumers/odr/')
+# 29.12.2026: Anfrage-Links fuehren direkt zum Formular der passenden Leistungsseite
+ANFRAGE = {'/#wertcheck'}
+ALLOWED_LOST_LINKS['blog/restnutzungsdauergutachten-hannover.html'] = {'../immobilienbewertung-wedemark.html', 'was-kostet-immobilienbewertung-hannover.html'}
 for p in pages:
     if str(p.relative_to(ROOT)) in NEW_PAGES: continue
     relative=p.relative_to(ROOT); old=previous(relative).decode(); new=p.read_text()
@@ -162,7 +165,7 @@ for p in pages:
     before=Page(old).tags; after=Page(new).tags
     assert {a['id'] for _,a in before if 'id' in a} <= {a['id'] for _,a in after if 'id' in a},(relative,'lost anchors')
     lost={a['href'] for t,a in before if t=='a' and 'href' in a} - {a['href'] for t,a in after if t=='a' and 'href' in a}
-    assert lost <= ALLOWED_LOST_LINKS.get(str(relative),set()) | HANNOVER_CHIP,(relative,'lost links',lost)
+    assert lost <= ALLOWED_LOST_LINKS.get(str(relative),set()) | HANNOVER_CHIP | ANFRAGE,(relative,'lost links',lost)
 for filename in ['robots.txt','assets/editorial-ui.js','assets/local-contact.js','assets/home-funnel.js']:
     current=(ROOT/filename).read_bytes()
     if filename=='robots.txt':

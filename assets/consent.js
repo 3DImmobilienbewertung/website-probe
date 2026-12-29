@@ -54,9 +54,11 @@
   // Gemeldet wird nur nach Einwilligung.
   var ADS_ID = '';
   var ADS_LABEL = { formular: '', anruf: '', whatsapp: '' };
+  var adsGemeldet = {}; // je Seitenaufruf jede Art nur einmal, sonst zählt Google doppelt
   function meldeAds(art) {
     var wahl = getConsent();
-    if (!ADS_ID || !ADS_LABEL[art] || !wahl || !wahl.analytics) return;
+    if (!ADS_ID || !ADS_LABEL[art] || !wahl || !wahl.analytics || adsGemeldet[art]) return;
+    adsGemeldet[art] = true;
     gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABEL[art], transport_type: 'beacon' });
   }
 
@@ -300,6 +302,11 @@
     '#cookie-banner .cb-titel{font-size:14px!important}' +
     '#cookie-banner .cb-btns{width:100%;gap:8px!important}' +
     '#cookie-banner .cb-btns button{flex:1;padding:12px 10px!important;font-size:13.5px!important}' +
+    '#cookie-banner{padding:9px 16px 10px!important;gap:7px!important}' +
+    '#cookie-banner .cb-titel{display:none}' +
+    '#cookie-banner .cb-kurz{margin-top:0}' +
+    '#cookie-banner .cb-btns button{padding:8px 10px!important;min-height:44px}' +
+    'body:not(:has(.leiste,.mobile-contact)) #cookie-banner{bottom:0!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}' +
     '}' +
     '@media(max-height:480px){#cookie-banner{padding:10px 16px!important;gap:8px!important}#cookie-banner .cb-lang{display:none}#cookie-banner .cb-kurz{display:block;line-height:1.45;color:#5C708A;margin-top:3px}}';
 

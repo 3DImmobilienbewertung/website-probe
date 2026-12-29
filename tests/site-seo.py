@@ -82,6 +82,6 @@ for path, page in parsed.items():
 assert len(titles) == len(set(titles)), 'Duplicate titles'
 assert len(business_coordinates) <= 1, 'Conflicting coordinates for the same office; verify location before publishing geo data'
 assert set(urls) == set(sitemap), 'Sitemap/public page mismatch'
-assert all(incoming[p] for p in files if p.name != 'danke.html'), 'Orphan page'  # Danke-Seite: Weiterleitung per Skript
+assert all(incoming[p] for p in files if p.name not in ('danke.html', '404.html')), 'Orphan page'  # Danke-Seite: Weiterleitung per Skript
 assert 'Disallow: /\n' not in (ROOT/'robots.txt').read_text()
 print(f'PASS: {len(files)} pages, {len(urls)} indexable URLs, {links} local links/assets; metadata, canonical, sitemap, JSON-LD, unique IDs/titles and incoming links')

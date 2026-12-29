@@ -205,6 +205,7 @@ details.mehr summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--n
 /* ---- Beispiele: ohne / mit Gutachten -------------------------------- */
 .ab-beispiele{background:var(--weiss)}
 .ab-beispiele+#ablauf{background:var(--papier)}
+.ab-beispiele+#ablauf+#team{padding-top:0}
 .faelle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.5vw,22px)}
 .faelle-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fall{overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--linie);border-radius:var(--r);padding:clamp(20px,2vw,30px);background:var(--papier)}
@@ -487,3 +488,6 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 @media(max-width:374px){.zahlen dt{font-size:1.35rem}}
 @media(min-width:641px) and (max-width:820px){.band .zahlen dt{font-size:1.25rem}}
 @media(max-width:389px){.gesichter img{width:48px;height:48px}.gesichter img+img{margin-left:4px}.hero .hero-fuss{column-gap:10px}}
+/* Handy: alle Beispielfotos gleich hoch */
+@media(max-width:640px){.faelle-3>:last-child:nth-child(odd) .foto,.faelle-3>:nth-child(3):nth-last-child(2) .foto{aspect-ratio:3/2}}
+@media(min-width:641px) and (max-width:1100px){.wrap>.link,.auf>.link{padding-block:9px}.google{min-height:44px}.wege a{padding:10px 0}}

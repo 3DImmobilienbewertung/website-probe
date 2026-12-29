@@ -15,5 +15,5 @@ TOWNS = {'immobilienbewertung-barsinghausen.html', 'immobilienbewertung-burgdorf
          'immobilienbewertung-wedemark.html', 'immobilienbewertung-wennigsen.html', 'immobilienbewertung-wunstorf.html'}
 REBUILT |= TOWNS | {'immobilienbewertung-kauf-verkauf.html', 'immobilienbewertung-zwangsversteigerung.html', 'lp-immobilienbewertung-hannover.html', 'ueber-uns.html'}
 NEW = {'verkehrswertgutachten.html'}
-THANKS = {'danke.html'}
+THANKS = {'danke.html', '404.html'}
 LEADS = REBUILT | NEW | THANKS

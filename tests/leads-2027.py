@@ -22,6 +22,20 @@ def old(path):
     # Vorschaubild beim Teilen von Links seit 29.12.2026 neu
     return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT, text=True).replace('og-image-20261023.jpg', 'og-image-20261229b.jpg')
 
+# 29.12.2026: Titel und Beschreibungen nach der Pruefung (Immobiliengutachter, Erbschaft ohne Finanzamt-Zusage)
+KOPF = {
+ 'index.html': [('<title>Immobilienbewertung Hannover &amp; Region | 3D</title>', '<title>Immobilienbewertung Hannover | Immobiliengutachter vor Ort</title>'),
+  ('Haus, Wohnung oder Grundstück in Hannover und der Region bewerten lassen. Persönliche Besichtigung, Kurzgutachten ab 490 €. Erstgespräch kostenlos.', 'Immobiliengutachter für Hannover und die Region: Haus, Wohnung oder Grundstück bewerten lassen. Besichtigung vor Ort, ab 490 €. Erstgespräch kostenlos.')],
+ 'immobilienbewertung-erbschaft.html': [('Immobilienbewertung Erbschaft Hannover | Wert fürs Finanzamt', 'Immobilienbewertung Erbschaft Hannover | Wert für alle Erben'),
+  ('Verkehrswert für Finanzamt &amp; Erbengemeinschaft vom Sachverständigen für Immobilienbewertung. Kostenloses Erstgespräch.', 'neutraler Wert für alle Erben, Nachweis fürs Finanzamt gemeinsam mit Partnern. Kostenloses Erstgespräch.'),
+  ('– Verkehrswert für Finanzamt & Erbengemeinschaft', '– neutraler Wert für alle Erben')],
+ 'ueber-uns.html': [('Sachverst&auml;ndige aus dem Bauhandwerk | 3D', 'Nandino und Vito Donnarumma | 3D')],
+}
+def kopf_alt(name):
+    s = old(name).replace('102 Google-Bewertungen', '103 Google-Bewertungen')
+    for a, b in KOPF.get(name, []): s = s.replace(a, b)
+    return s
+
 
 def text(source):
     source = re.sub(r'<(script|style|svg)[^>]*>.*?</\1>', ' ', source, flags=re.S)
@@ -67,7 +81,7 @@ for name in sorted(LEADS):
     assert '/assets/leads-2027.css?v=' in source and '/assets/leads-2027.js?v=' in source and '/assets/consent.js?v=' in source, name
 
     if name in REBUILT:
-        assert head_values(source) == head_values(old(name).replace('102 Google-Bewertungen', '103 Google-Bewertungen')), (name, 'Kopfdaten veraendert')
+        assert head_values(source) == head_values(kopf_alt(name)), (name, 'Kopfdaten veraendert')
         business = lambda s: [e for e in entities(s) if e.get('name') == '3D Immobilienbewertung' and e.get('@type') != 'WebSite']
         assert business(source) == business(old(name)), (name, 'Firmendaten veraendert')
     if name in THANKS:
