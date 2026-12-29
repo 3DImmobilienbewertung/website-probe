@@ -8,7 +8,8 @@
 
 const crypto = require('crypto');
 
-const EMPFAENGER = ['info@3dimmobilienbewertung.de', 'vito.donn85@gmail.com'];
+// Nur das Geschaeftspostfach (Wunsch des Inhabers, 29.12.2026)
+const EMPFAENGER = ['info@3dimmobilienbewertung.de'];
 const ABSENDER = '3D Immobilienbewertung <anfrage@3dimmobilienbewertung.de>';
 
 // ─── Conversions API ────────────────────────────────────────────────
