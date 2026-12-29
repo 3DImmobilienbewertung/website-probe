@@ -10,7 +10,7 @@
   'use strict';
 
   var GA_ID = 'G-XS9EQ5RSRC'; // Google Analytics 4 – 3D Immobilienbewertung
-  var CONSENT_KEY = '3dim_consent';
+  var CONSENT_KEY = '3dim_consent_2027'; // neuer Name: die Einwilligung umfasst jetzt auch die Werbe-Messung
   var CONSENT_DURATION = 365; // Tage
 
   // ─── Helper ───────────────────────────────────────────────
@@ -30,7 +30,14 @@
 
   // ─── Google Consent Mode v2 Default (blocked) ─────────────
   window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
+  // Ereignisse ohne Einwilligung werden verworfen, nicht vorgemerkt
+  function gtag() {
+    if (arguments[0] === 'event') {
+      var wahl = getConsent();
+      if (!wahl || !wahl.analytics) return;
+    }
+    dataLayer.push(arguments);
+  }
   window.gtag = gtag;
 
   gtag('consent', 'default', {
@@ -41,17 +48,48 @@
     'wait_for_update': 500
   });
 
-  // ─── Load GA4 (always, but blocked by consent) ────────────
+  // ─── Google Ads ───────────────────────────────────────────
+  // EINRICHTEN: Conversion-ID (AW-...) und die drei Labels aus Google Ads
+  // eintragen (Zielvorhaben -> Conversions -> Tag-Einrichtung). Leer = aus.
+  // Gemeldet wird nur nach Einwilligung.
+  var ADS_ID = '';
+  var ADS_LABEL = { formular: '', anruf: '', whatsapp: '' };
+  function meldeAds(art) {
+    var wahl = getConsent();
+    if (!ADS_ID || !ADS_LABEL[art] || !wahl || !wahl.analytics) return;
+    gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABEL[art], transport_type: 'beacon' });
+  }
+
+  // ─── GA4 erst nach Einwilligung laden ─────────────────────
+  // Vorher lud das Skript immer und schickte auch ohne Zustimmung
+  // cookielose Signale. Die Datenschutzerklärung sagt: ohne Zustimmung
+  // keine Daten an Google.
+  var gaGeladen = false;
   function loadGA() {
-    if (!GA_ID || GA_ID === 'G-XXXXXXXXXX') return; // Noch keine ID gesetzt
+    if (gaGeladen || !GA_ID || GA_ID === 'G-XXXXXXXXXX') return;
+    var wahl = getConsent();
+    if (!wahl || !wahl.analytics) return;
+    gaGeladen = true;
     var s = document.createElement('script');
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     s.async = true;
     document.head.appendChild(s);
     gtag('js', new Date());
     gtag('config', GA_ID, { 'anonymize_ip': true });
+    if (ADS_ID) gtag('config', ADS_ID);
   }
-  loadGA();
+
+  // Nach Ablehnung oder Widerruf: vorhandene Mess-Cookies entfernen
+  function loescheMessCookies() {
+    var teile = location.hostname.split('.');
+    var orte = [''];
+    for (var i = 0; i < teile.length - 1; i++) orte.push(';domain=.' + teile.slice(i).join('.'));
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name)) return;
+      orte.forEach(function (o) { document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/' + o; });
+    });
+  }
 
   // ─── Meta-Pixel (Facebook / Instagram) ────────────────────
   // Ohne Pixel kann Meta die Kampagne nicht auf Anfragen optimieren:
@@ -96,7 +134,8 @@
   function meldeEreignis(gaName, metaName, daten, optionen) {
     try { gtag('event', gaName, daten || {}); } catch (e) {}
     try {
-      if (window.fbq && metaName) {
+      var stand = getConsent();
+      if (window.fbq && metaName && stand && stand.analytics) {
         var istStandard = ['Lead', 'Contact', 'ViewContent', 'InitiateCheckout',
           'CompleteRegistration', 'Schedule', 'SubmitApplication', 'Search'].indexOf(metaName) > -1;
         fbq(istStandard ? 'track' : 'trackCustom', metaName, daten || {}, optionen || {});
@@ -121,8 +160,8 @@
   };
 
   // ─── Lead-Event-Tracking (Schlüsselereignisse) ────────────
-  // Misst echte Lead-Aktionen statt nur Seitenaufrufe. Consent Mode v2
-  // regelt die DSGVO-konforme (cookieless bei Ablehnung) Erhebung automatisch.
+  // Misst echte Lead-Aktionen statt nur Seitenaufrufe. Gemeldet
+  // wird nur nach Einwilligung (siehe gtag oben).
   //   • generate_lead  → jeder erfolgreiche Formular-/Funnel-Versand (HTTP 200 von /api/contact)
   //   • phone_call     → Klick auf eine Telefonnummer (Anruf-Intent), auf allen Seiten
   (function () {
@@ -147,18 +186,21 @@
             nutzlast.fbp = nutzlast.fbp || ck.fbp;
             nutzlast.fbc = nutzlast.fbc || ck.fbc;
             nutzlast.seite = nutzlast.seite || location.href;
+            var wahl = getConsent();
+            nutzlast.einwilligung = !!(wahl && wahl.analytics);
             init = Object.assign({}, init, { body: JSON.stringify(nutzlast) });
             arguments[1] = init;
           } catch (e) { /* kein JSON-Koerper: unveraendert weiterreichen */ }
         }
 
         return _origFetch.call(this, input, init).then(function (res) {
-          if (istLead && res && res.ok) {
+          if (istLead && res && res.status === 200) { // 202 = Spamfalle, keine Anfrage
             // Meta braucht dieses Ereignis, um die Kampagne auf Anfragen
             // statt auf Klicks zu optimieren.
             meldeEreignis('generate_lead', 'Lead',
               { lead_source: location.pathname },
               eventId ? { eventID: eventId } : undefined);
+            meldeAds('formular');
           }
           return res;
         });
@@ -175,26 +217,35 @@
           // Ein Anruf ist bei diesem Geschaeft ein vollwertiger Lead
           meldeEreignis('phone_call', 'Contact',
             { phone_number: href.replace('tel:', ''), link_location: location.pathname });
+          meldeAds('anruf');
         } else if (href.indexOf('mailto:info@3dimmobilienbewertung.de') === 0) {
           // nur Geschäfts-Mail – Behörden-Mail in der Datenschutzerklärung bleibt außen vor
           gtag('event', 'email_click', { link_location: location.pathname });
         } else if (href.indexOf('wa.me/') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
           gtag('event', 'whatsapp_click', { link_location: location.pathname });
+          meldeAds('whatsapp');
         }
       } catch (e2) {}
     }, true);
   })();
 
   // ─── Update consent after user choice ─────────────────────
-  function updateConsent(analyticsAllowed) {
+  function updateConsent(analyticsAllowed, merken) {
+    var stand = analyticsAllowed ? 'granted' : 'denied';
     gtag('consent', 'update', {
-      'analytics_storage': analyticsAllowed ? 'granted' : 'denied'
+      'analytics_storage': stand,
+      // Werbe-Messung erst, wenn Google Ads eingerichtet ist
+      'ad_storage': ADS_ID ? stand : 'denied',
+      'ad_user_data': ADS_ID ? stand : 'denied',
+      'ad_personalization': 'denied'
     });
     try {
       if (window.fbq) fbq('consent', analyticsAllowed ? 'grant' : 'revoke');
     } catch (e) {}
-    setCookie(CONSENT_KEY, JSON.stringify({ analytics: analyticsAllowed, ts: Date.now() }), CONSENT_DURATION);
-    if (analyticsAllowed) ladeMetaPixel();
+    // Nur bei einem Klick speichern: Die 12 Monate zählen ab der Entscheidung, nicht ab dem letzten Besuch
+    if (merken) setCookie(CONSENT_KEY, JSON.stringify({ analytics: analyticsAllowed, ts: Date.now() }), CONSENT_DURATION);
+    window['ga-disable-' + GA_ID] = !analyticsAllowed;
+    if (analyticsAllowed) { loadGA(); ladeMetaPixel(); } else loescheMessCookies();
   }
 
   // ─── Banner HTML ───────────────────────────────────────────
@@ -208,18 +259,18 @@
     '<div style="flex:1;min-width:200px;max-width:680px;">' +
     '<strong class="cb-titel" style="color:#10243D;font-size:15px;">Diese Website verwendet Cookies</strong>' +
     '<p class="cb-lang" style="margin-top:6px;line-height:1.55;color:#5C708A">' +
-    'Wir verwenden technisch notwendige Cookies sowie – mit Ihrer Einwilligung – Google Analytics zur anonymisierten Nutzungsanalyse. ' +
-    'Ihre Daten werden erst nach Zustimmung erhoben. ' +
+    'Mit Ihrer Einwilligung messen wir mit Google und Meta (Facebook, Instagram), wie die Website genutzt wird und welche Anzeigen zu Anfragen führen. ' +
+    'Dabei können Daten in die USA übertragen werden. Ohne Zustimmung setzen wir nur technisch notwendige Cookies. Widerruf jederzeit unter „Cookie-Einstellungen“. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutzerklärung</a>' +
     '</p>' +
     '<p class="cb-kurz" style="font-size:12.8px">' +
-    'Anonyme Statistik nur mit Ihrer Zustimmung. ' +
+    'Statistik und Werbe-Messung mit Google und Meta nur mit Ihrer Zustimmung, auch in den USA. Widerruf jederzeit unter „Cookie-Einstellungen“. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutz</a>' +
     '</p></div>' +
     '<div class="cb-btns" style="display:flex;gap:10px;flex-shrink:0;flex-wrap:nowrap;">' +
     '<button id="consent-decline" style="' +
-    'padding:11px 20px;border:1.5px solid rgba(16,36,61,.2);border-radius:100px;' +
-    'background:transparent;color:#5C708A;font-size:14px;font-weight:600;cursor:pointer;' +
+    'padding:11px 20px;border:1.5px solid #16365C;border-radius:100px;' +
+    'background:#fff;color:#16365C;font-size:14px;font-weight:700;cursor:pointer;' +
     'font-family:inherit;white-space:nowrap;">' +
     'Nur notwendige' +
     '</button>' +
@@ -249,10 +300,12 @@
     '#cookie-banner .cb-titel{font-size:14px!important}' +
     '#cookie-banner .cb-btns{width:100%;gap:8px!important}' +
     '#cookie-banner .cb-btns button{flex:1;padding:12px 10px!important;font-size:13.5px!important}' +
-    '}';
+    '}' +
+    '@media(max-height:480px){#cookie-banner{padding:10px 16px!important;gap:8px!important}#cookie-banner .cb-lang{display:none}#cookie-banner .cb-kurz{display:block;line-height:1.45;color:#5C708A;margin-top:3px}}';
 
   // ─── Show / Hide banner ────────────────────────────────────
   function showBanner() {
+    if (document.getElementById('cookie-banner')) return;
     var stil = document.createElement('style');
     stil.textContent = bannerCSS;
     document.head.appendChild(stil);
@@ -262,14 +315,17 @@
     document.body.appendChild(wrap.firstChild);
 
     document.getElementById('consent-accept').addEventListener('click', function () {
-      updateConsent(true);
+      updateConsent(true, true);
       hideBanner();
     });
     document.getElementById('consent-decline').addEventListener('click', function () {
-      updateConsent(false);
+      updateConsent(false, true);
       hideBanner();
     });
   }
+
+  // Wird vom Knopf in der Datenschutzerklärung aufgerufen
+  window.cookieEinstellungen = showBanner;
 
   function hideBanner() {
     var b = document.getElementById('cookie-banner');
@@ -281,8 +337,40 @@
     }
   }
 
+  // Anzeigen-Kennung: Wer noch nicht entschieden hat, soll sie beim Wechsel auf
+  // eine andere Seite nicht verlieren. Sie bleibt nur in der Adresse, gespeichert wird nichts.
+  var KENNUNG = /^(gclid|gbraid|wbraid|fbclid|utm_[a-z]+)$/;
+  function reicheKennungWeiter() {
+    if (!location.search || !window.URLSearchParams) return;
+    var mit = [];
+    new URLSearchParams(location.search).forEach(function (wert, name) { if (KENNUNG.test(name)) mit.push([name, wert]); });
+    if (!mit.length) return;
+    document.addEventListener('click', function (e) {
+      if (getConsent()) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.origin !== location.origin || a.pathname === location.pathname) return;
+      var ziel = new URL(a.href);
+      mit.forEach(function (p) { if (!ziel.searchParams.has(p[0])) ziel.searchParams.set(p[0], p[1]); });
+      a.href = ziel.href;
+    }, true);
+  }
+
+  // Widerruf auf jeder Seite: ältere Fußzeilen hatten den Knopf nicht
+  function knopfInFusszeile() {
+    var fuss = document.querySelector('.office-footer-legal');
+    if (!fuss || document.querySelector('[data-cookies]')) return;
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Cookie-Einstellungen';
+    k.style.cssText = 'background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left';
+    k.addEventListener('click', showBanner);
+    fuss.appendChild(k);
+  }
+
   // ─── Init ─────────────────────────────────────────────────
   function init() {
+    knopfInFusszeile();
+    reicheKennungWeiter();
     var stored = getConsent();
     if (stored !== null) {
       // Bereits entschieden – Consent wiederherstellen

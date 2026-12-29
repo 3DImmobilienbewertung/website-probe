@@ -114,25 +114,16 @@ for filename in PAGES:
     if filename.startswith('immobilienbewertung-'):
         source = (ROOT / filename).read_text()
         assert not any(term in source for term in ['Eltze', 'Mühlenfeld', 'gerichtsfest'])
-        assert '.r{opacity:1;transform:none}' in source
-        assert 'local-contact.js?v=20260921' in source
-        assert 'document.getElementById(\'leadForm\').addEventListener' not in source
-        assert any(a.get('id') == 'formError' and a.get('role') == 'alert' for _, a in page.tags)
-        assert any(a.get('id') == 'formSuccess' and 'hidden' in a for _, a in page.tags)
-        labels = {a.get('for') for a in page.find('label')}
-        assert {'lfName', 'lfTel', 'lfMail', 'lfObj', 'lfOrt', 'lfMsg'} <= labels
-        graph = page.schemas[0]['@graph']
-        questions = next(x for x in graph if x['@type'] == 'FAQPage')['mainEntity']
-        for question in questions:
-            assert '<summary>' + question['name'] + '</summary>' in source
-            assert '<p>' + question['acceptedAnswer']['text'] + '</p>' in source
+        # Formular und FAQ dieser Seiten prueft seit 29.12.2026 leads-2027.py
+        assert source.count('<div class="anfrage"') == 2 and 'id="lokale-bewertung"' in source
     print('PASS', filename)
 
 for article, city in [('blog/haus-bewerten-isernhagen.html', 'isernhagen'),
                       ('blog/bodenrichtwert-grossburgwedel-2026.html', 'burgwedel'),
                       ('blog/wohnung-bewerten-isernhagen-altwarmbuechen.html', 'isernhagen'),
                       ('blog/haus-verkaufen-grossburgwedel-angebotspreis.html', 'burgwedel')]:
-    for parent in ['index.html', 'blog/index.html', 'immobilienbewertung-' + city + '.html']:
+    # Seit dem Umbau 2027 verlinkt die Startseite Ratgeber nur noch ueber /blog/
+    for parent in ['blog/index.html', 'immobilienbewertung-' + city + '.html']:
         destinations = [urljoin(url_for(parent), a.get('href', '')) for a in parse(parent).find('a')]
         assert url_for(article) in destinations, (article, 'missing incoming link', parent)
 print('PASS sitemap, links/assets/anchors, schema JSON, FAQ parity, labels, local content and incoming links')

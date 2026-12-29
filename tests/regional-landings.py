@@ -19,20 +19,17 @@ sitemap = (ROOT / 'sitemap.xml').read_text()
 local_sections = []
 for city, name in [('celle', 'Celle'), ('schwarmstedt', 'Schwarmstedt'), ('laatzen', 'Laatzen')]:
     path = f'immobilienbewertung-{city}.html'
-    source = (ROOT / path).read_text()
+    source = (ROOT / path).read_text().replace('&nbsp;', ' ')  # geschuetzte Leerzeichen vor dem Eurozeichen
     tags = Page(source).tags
     assert sum(t == 'h1' for t, _ in tags) == 1
-    assert any(t == 'form' and a.get('id') == 'leadForm' and a.get('data-region') == name for t, a in tags)
-    assert all(any(a.get('id') == field for _, a in tags) for field in ['lfName', 'lfMail', 'lfTel', 'lfObj', 'lfOrt', 'lfMsg', 'formError', 'formSuccess', 'submitBtn'])
-    assert source.count('/assets/local-contact.js?') == 1
-    assert 'Kurzgutachten ab 490 €' in source and 'Erstgespräch kostenlos' in source
+    assert source.count('<div class="anfrage"') == 2  # Formular prueft leads-2027.py
+    assert 'Kurzgutachten ab 490 €. Erstgespräch kostenlos.' in source
     assert 'keine zusätzliche Niederlassung' in source
-    assert '102 Google-Bewertungen' in source
+    assert '103 Google-Bewertungen' in source
     assert f'href="/{path}"' in home and f'/{path}</loc>' in sitemap
-    assert source.count('<details>') == 4
     schemas = [json.loads(block) for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)]
     assert schemas
-    local_sections.append(re.search(r'<section class="block alt" id="lokale-bewertung">(.*?)</section>', source, re.S)[1])
+    local_sections.append(re.search(r'<section class="ab" id="lokale-bewertung">(.*?)</section>', source, re.S)[1])
 assert len(set(local_sections)) == 3
 
 bridges = []

@@ -33,21 +33,17 @@ home = (ROOT / 'index.html').read_text()
 assert 'three.min.js' not in home
 assert '<canvas id="scene"' not in home
 assert '<div class="mobile-cta-bar"' not in home
-# Hero seit 23.10.2026: gemeinsames Arbeitsfoto als Startbild der Diashow
-assert '<figure class="hero-figure hero-slides">' in home
-assert 'src="/assets/hero-team-besprechung-900.webp"' in home  # seit 25.10.2026 Besprechungsfoto
-assert 'class="region-directory"' in home
-assert 'aria-controls="mobileMenu" aria-expanded="false"' in home
+assert 'id="region"' in home
 ns = {'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 entries = {u.findtext('s:loc', namespaces=ns):u.findtext('s:lastmod', namespaces=ns)
            for u in ET.parse(ROOT/'sitemap.xml').findall('s:url',ns)}
-for filename in ['index.html'] + CITIES:
+for filename in CITIES:
     source = (ROOT/filename).read_text()
     page = Page(source)
     assert sum(t == 'h1' for t,a in page.tags) == 1, filename
     assert page.schemas, filename
-    assert any(t == 'body' and 'brand-editorial' in a.get('class','') for t,a in page.tags), filename
-    assert any(t == 'link' and a.get('href','').startswith('/assets/brand-editorial.css?') for t,a in page.tags), filename
+    # seit 29.12.2026 im Aufbau 2027
+    assert any(t == 'link' and a.get('href','').startswith('/assets/leads-2027.css?') for t,a in page.tags), filename
     assert not any(t == 'link' and 'fonts.googleapis.com' in a.get('href','') for t,a in page.tags), filename
     expected = ORIGIN + ('/' if filename == 'index.html' else '/' + filename)
     assert [a['href'] for t,a in page.tags if t=='link' and a.get('rel')=='canonical'] == [expected], filename
@@ -60,9 +56,9 @@ for filename in ['index.html'] + CITIES:
         if t in ('img','script') and a.get('src','').startswith('/assets/'):
             assert (ROOT / urlparse(a['src']).path.lstrip('/')).is_file(), (filename,a)
     if filename in CITIES:
-        assert 'class="region-people"' in source, filename
+        assert 'id="team"' in source and 'id="lokale-bewertung"' in source, filename
         assert 'href="/#region"' in source, filename
         assert 'href="/checkliste-immobilienbewertung.html"' in source, filename
         assert ('href="/'+filename+'"') in home, filename
     print('PASS',filename)
-print('PASS 19 pages: identity, canonical, robots, schema, sitemap, portraits and regional links')
+print('PASS regional pages: identity, canonical, robots, schema, sitemap, portraits and regional links')

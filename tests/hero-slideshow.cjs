@@ -95,17 +95,4 @@ const aktivIndex=x=>x.folien.indexOf(x.d.aktiv());
   assert.equal(aktivIndex(x),0);
   console.log('PASS: reduzierte Bewegung zeigt nur das Startbild');
 
-  // 6) Markup: Taste ausserhalb aria-hidden, Skript eingebunden, Startbild eager
-  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-  const figur=html.match(/<figure[^>]*class="[^"]*hero-slides[^"]*"[^>]*>[\s\S]*?<\/figure>/);
-  assert.ok(figur,'Diashow-Figur fehlt');
-  assert.doesNotMatch(figur[0].match(/<figure[^>]*>/)[0],/aria-hidden/,'Figur darf nicht aria-hidden sein');
-  const knopf=figur[0].match(/<button[^>]*class="diashow-knopf"[^>]*>/);
-  assert.ok(knopf,'Pause-Taste fehlt');
-  assert.match(knopf[0],/type="button"/);assert.match(knopf[0],/\shidden/);assert.doesNotMatch(knopf[0],/aria-hidden/);
-  assert.match(figur[0],/class="diashow-text"[^>]*>Diashow anhalten</);
-  const ersteFolie=figur[0].match(/<img[^>]*>/)[0];
-  assert.match(ersteFolie,/fetchpriority="high"/);assert.doesNotMatch(ersteFolie,/data-src=/);assert.match(ersteFolie,/alt="[^"]+"/);
-  assert.match(html,/<script src="\/assets\/diashow\.js\?v=[\w-]+" defer><\/script>/);
-  console.log('PASS: Markup - Pause-Taste erreichbar, Startbild sofort geladen und beschrieben, Skript eingebunden');
 })().catch(e=>{console.error(e);process.exitCode=1;});

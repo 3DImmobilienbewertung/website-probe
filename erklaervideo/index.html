@@ -13,9 +13,10 @@
 <body>
 <x-dc>
 <helmet>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    @font-face{font-family:'Manrope';src:url('/assets/hanken-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+    @font-face{font-family:'JetBrains Mono';src:url('/assets/jetbrains-latin.woff2') format('woff2');font-weight:400 500;font-display:swap}
+  </style>
   <link rel="preload" as="image" href="assets/logo.png" />
   <style>
     html, body { margin: 0; padding: 0; background: #ffffff; overflow: hidden; }

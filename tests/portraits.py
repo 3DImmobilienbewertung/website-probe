@@ -3,6 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from PIL import Image
 import subprocess
+from leads_pages import LEADS
 ROOT=Path(__file__).resolve().parents[1]
 class Page(HTMLParser):
     def __init__(self,s):super().__init__();self.images=[];self.feed(s)
@@ -10,6 +11,7 @@ class Page(HTMLParser):
         if t=='img':self.images.append(dict(a))
 count=0;pages=0
 for p in ROOT.glob('*.html'):
+    if p.name in LEADS: continue
     source=p.read_text();portraits=[a for a in Page(source).images if any(v in a.get('src','') for v in ('donnarumma-20260928','donnarumma-20261022'))]
     if not portraits:continue
     pages+=1
@@ -32,7 +34,21 @@ for p in ROOT.glob('*.html'):
                 fn,d=part.strip().split();pic=Image.open(ROOT/fn.lstrip('/'))
                 assert pic.format=='WEBP' and pic.width==int(a['width'])*int(d[:-1].rstrip('x') or 1)
         count+=1
-assert (pages,count)==(20,40),(pages,count)
+assert (pages,count)==(0,0),(pages,count)  # seit 29.12.2026 alle im Aufbau 2027
+for name in sorted(LEADS):
+    for a in Page((ROOT/name).read_text()).images:
+        if '-studio-20261229' not in a.get('src',''):continue
+        person='Nandino' if 'nandino-' in a['src'] else 'Vito'
+        assert a['alt'].startswith(person+' Donnarumma'),name
+        for part in a['srcset'].split(','):
+            fn,d=part.strip().split();f=ROOT/fn.lstrip('/');assert f.stat().st_size<80000
+            with Image.open(f) as pic:assert pic.format=='WEBP' and pic.width==int(d[:-1]) and 'exif' not in pic.info
+        count+=1
+assert count>=60,count
+for n in ('nandino','vito'):
+    f=ROOT/f'assets/{n}-donnarumma-kopf-20261229d.webp'
+    with Image.open(f) as pic:assert pic.format=='WEBP' and pic.size==(200,200) and 'exif' not in pic.info
+for f in ROOT.glob('*.html'):assert 'donnarumma-20261022' not in f.read_text() and 'donnarumma-20260928' not in f.read_text(),(f,'altes Portraet')
 for name in ('team-1.webp','team-2.webp','team-1.jpg','team-2.jpg'):
     assert (ROOT/'assets'/name).read_bytes()==subprocess.check_output(['git','show','95d254a:assets/'+name],cwd=ROOT)
-print(f'PASS: {count} correctly labelled portraits on {pages} pages, dimensions and WebP budgets, original assets retained')
+print(f'PASS: {count} correctly labelled portraits on rebuilt pages, dimensions and WebP budgets, original assets retained')

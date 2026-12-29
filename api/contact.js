@@ -16,7 +16,8 @@ const ABSENDER = '3D Immobilienbewertung <anfrage@3dimmobilienbewertung.de>';
 // Ereignisse: iOS-Tracking-Schutz, Adblocker, abgelehnte Cookies.
 // Bei 2-3 Leads pro Woche ist jedes verlorene Signal spuerbar - der
 // Algorithmus hat ohnehin kaum Datenpunkte. Deshalb meldet der Server
-// denselben Lead zusaetzlich direkt an Meta.
+// denselben Lead zusaetzlich direkt an Meta - aber nur, wenn der Besucher
+// der Werbe-Messung zugestimmt hat (Feld "einwilligung").
 //
 // Beide Wege senden dieselbe event_id; Meta erkennt daran das Duplikat
 // und zaehlt den Lead genau einmal.
@@ -80,7 +81,7 @@ async function sendeAnMeta(daten, req) {
 
   const resp = await fetch(
     `https://graph.facebook.com/v21.0/${pixel}/events?access_token=${encodeURIComponent(token)}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(koerper) }
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(koerper), signal: AbortSignal.timeout(4000) }
   );
   const text = await resp.text();
   if (!resp.ok) throw new Error(`Meta CAPI ${resp.status}: ${text}`);
@@ -98,9 +99,15 @@ function zeile(label, wert) {
          `<td style="padding:10px 0;font-weight:600;color:#16365C;border-bottom:1px solid #f0f4f8">${wert || '&mdash;'}</td></tr>`;
 }
 
-async function sendeMail(apiKey, payload) {
+// Freitext aus dem Formular: nur Text, begrenzte Laenge
+function kurz(wert, laenge) {
+  return typeof wert === 'string' || typeof wert === 'number' ? String(wert).trim().slice(0, laenge) : '';
+}
+
+async function sendeMail(apiKey, payload, wartezeit) {
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(wartezeit),
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
@@ -109,7 +116,8 @@ async function sendeMail(apiKey, payload) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // Nur die eigene Website: Formulare auf derselben Domain brauchen keine Freigabe
+  res.setHeader('Access-Control-Allow-Origin', 'https://www.3dimmobilienbewertung.de');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -117,23 +125,40 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const b = req.body || {};
-  const { name, email, phone, objekt, anlass, ort, zeitrahmen, message, website } = b;
+  const name = kurz(b.name, 120), email = kurz(b.email, 200), phone = kurz(b.phone, 60);
+  const objekt = kurz(b.objekt, 200), anlass = kurz(b.anlass, 200), ort = kurz(b.ort, 200);
+  const zeitrahmen = kurz(b.zeitrahmen, 200), message = kurz(b.message, 5000), website = b.website;
   // Tracking-Felder werden nie in die E-Mail uebernommen
-  const { eventId, fbp, fbc, seite } = b;
+  const { eventId, fbp, fbc, seite, einwilligung } = b;
 
   // Honeypot: echte Nutzer sehen das Feld nicht, Bots fuellen es aus.
-  // Bots bekommen ein freundliches 200, damit sie nicht erneut probieren.
-  if (website) return res.status(200).json({ ok: true });
-
-  if (!name || !email) {
-    return res.status(400).json({ error: 'Name und E-Mail sind Pflichtfelder.' });
+  // Bots bekommen ein freundliches 202, damit sie nicht erneut probieren.
+  // Bewusst nicht 200: assets/consent.js zaehlt nur 200 als Anfrage.
+  // Trotzdem protokollieren: fuellt ein Browser das Feld automatisch aus, geht so keine Anfrage verloren.
+  if (website) {
+    console.warn('SPAMFALLE:', JSON.stringify({ name, email, phone, objekt, anlass, ort, message: message.slice(0, 500) }));
+    return res.status(202).json({ ok: true });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim())) {
+
+  // Ein Weg genuegt: Telefon oder E-Mail (weniger Huerden fuer Anzeigen-Besucher)
+  const mail = String(email || '').trim();
+  const telefon = String(phone || '').trim();
+  if (!name || (!mail && !telefon)) {
+    return res.status(400).json({ error: 'Bitte Name und Telefon oder E-Mail angeben.' });
+  }
+  if (!mail && telefon.replace(/\D/g, '').length < 6) {
+    return res.status(400).json({ error: 'Bitte eine gueltige Telefonnummer angeben.' });
+  }
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) {
     return res.status(400).json({ error: 'Bitte eine gueltige E-Mail-Adresse angeben.' });
   }
 
   const eingang = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' });
-  const quelle = req.headers.referer || '—';
+  // Anzeigen-Kennungen (gclid, utm) nur mit Einwilligung in die Mail uebernehmen
+  const herkunft = kurz(req.headers.referer, 600);
+  const quelle = (einwilligung === true ? herkunft : herkunft.split(/[?#]/)[0]) || '—';
+  // Die Bestaetigung geht an eine beliebige Adresse: kein Freitext, keine Links im Namen
+  const anrede = /[\/:@<>]|www\./i.test(name) ? '' : ' ' + esc(name.slice(0, 60));
 
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;padding:24px;background:#f9fbff">
@@ -144,7 +169,7 @@ module.exports = async function handler(req, res) {
       <div style="background:#fff;padding:28px 32px;border:1px solid #e0e8f4;border-top:none;border-radius:0 0 12px 12px">
         <table style="width:100%;border-collapse:collapse">
           ${zeile('Name', esc(name))}
-          ${zeile('E-Mail', `<a href="mailto:${esc(email)}" style="color:#16365C">${esc(email)}</a>`)}
+          ${zeile('E-Mail', mail ? `<a href="mailto:${esc(mail)}" style="color:#16365C">${esc(mail)}</a>` : '')}
           ${zeile('Telefon', phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" style="color:#16365C">${esc(phone)}</a>` : '')}
           ${zeile('Objektart', esc(objekt))}
           ${zeile('Anlass', esc(anlass))}
@@ -156,8 +181,9 @@ module.exports = async function handler(req, res) {
         <div style="margin-top:24px;padding:16px 20px;background:#f2f6fb;border-radius:8px">
           <p style="margin:0 0 6px;font-size:14px;color:#16365C;font-weight:700">Innerhalb von 24 Stunden antworten</p>
           <p style="margin:0;font-size:13px;color:#5c7088">
-            <a href="mailto:${esc(email)}?subject=Ihre%20Anfrage%20bei%203D%20Immobilienbewertung" style="color:#16365C;font-weight:600">Per E-Mail antworten</a>
-            ${phone ? ` &nbsp;&middot;&nbsp; <a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" style="color:#16365C;font-weight:600">Jetzt anrufen</a>` : ''}
+            ${mail ? `<a href="mailto:${esc(mail)}?subject=Ihre%20Anfrage%20bei%203D%20Immobilienbewertung" style="color:#16365C;font-weight:600">Per E-Mail antworten</a>` : ''}
+            ${mail && phone ? '&nbsp;&middot;&nbsp;' : ''}
+            ${phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}" style="color:#16365C;font-weight:600">Jetzt anrufen</a>` : ''}
           </p>
         </div>
         <p style="color:#94a5b8;font-size:11px;margin:18px 0 0">Eingegangen &uuml;ber ${esc(quelle)}</p>
@@ -172,16 +198,12 @@ module.exports = async function handler(req, res) {
         <h1 style="color:#fff;margin:0;font-size:21px">Ihre Anfrage ist angekommen</h1>
       </div>
       <div style="background:#fff;padding:30px 32px;border:1px solid #e0e8f4;border-top:none;border-radius:0 0 12px 12px;color:#2b3f56;line-height:1.65">
-        <p style="margin:0 0 16px">Guten Tag ${esc(name)},</p>
+        <p style="margin:0 0 16px">Guten Tag${anrede},</p>
         <p style="margin:0 0 16px">vielen Dank f&uuml;r Ihre Anfrage. Wir haben sie erhalten und melden uns
         <strong>innerhalb von 24&nbsp;Stunden</strong> pers&ouml;nlich bei Ihnen &ndash; mit einer ersten
         Einsch&auml;tzung und allen offenen Fragen zu Ihrem Objekt.</p>
         <p style="margin:0 0 16px">Wenn es eilig ist, erreichen Sie uns direkt unter
         <a href="tel:+491747445452" style="color:#16365C;font-weight:700">+49 174 744 5452</a>.</p>
-        <div style="margin:22px 0;padding:16px 20px;background:#f2f6fb;border-left:3px solid #C9A227;border-radius:0 8px 8px 0">
-          <p style="margin:0;font-size:14px;color:#5c7088">Ihre Angaben:<br>
-          <span style="color:#16365C">${esc(message || objekt || 'Immobilienbewertung')}</span></p>
-        </div>
         <p style="margin:0 0 4px">Herzliche Gr&uuml;&szlig;e</p>
         <p style="margin:0;font-weight:700;color:#16365C">Vito &amp; Nandino Donnarumma</p>
         <p style="margin:2px 0 0;font-size:13px;color:#5c7088">3D Immobilienbewertung &middot; Donnarumma &amp; Donnarumma GbR</p>
@@ -200,10 +222,10 @@ module.exports = async function handler(req, res) {
     await sendeMail(apiKey, {
       from: ABSENDER,
       to: EMPFAENGER,
-      reply_to: String(email).trim(),
-      subject: `Neue Anfrage: ${name} – ${anlass || objekt || 'Immobilienbewertung'}`,
+      ...(mail ? { reply_to: mail } : {}),
+      subject: `Neue Anfrage: ${name} – ${anlass || objekt || 'Immobilienbewertung'}`.replace(/\s+/g, ' '),
       html
-    });
+    }, 12000);
   } catch (err) {
     // Der Lead ist wertvoll: vollstaendig protokollieren, damit er aus den
     // Vercel-Runtime-Logs rekonstruiert werden kann.
@@ -214,28 +236,32 @@ module.exports = async function handler(req, res) {
   // Meldung an Meta: darf den Lead nie gefaehrden, deshalb abgeschirmt.
   // Ohne diese serverseitige Meldung verliert die Kampagne einen
   // erheblichen Teil ihrer Lernsignale.
-  try {
+  // Nur mit Cookie-Einwilligung: assets/consent.js reicht sie als "einwilligung" weiter.
+  // Beides laeuft gleichzeitig und hoechstens 4 s, damit der Browser seine
+  // Antwort bekommt, bevor er von einem Fehler ausgeht (Zeitlimit dort 20 s).
+  const anMeta = async () => { if (einwilligung === true) try {
     const meta = await sendeAnMeta(
-      { name, email, phone, ort, objekt, anlass, eventId, fbp, fbc, seite }, req
+      { name, email: mail, phone, ort, objekt, anlass, eventId, fbp, fbc, seite }, req
     );
     if (meta && meta.uebersprungen) console.log('Meta CAPI übersprungen:', meta.uebersprungen);
   } catch (err) {
     console.error('Meta CAPI fehlgeschlagen (Lead ist zugestellt):', err.message);
-  }
+  } };
 
   // Die Bestaetigung ist ein Bonus. Scheitert sie, ist der Lead trotzdem da –
   // deshalb darf sie die Antwort an den Browser nicht auf Fehler kippen.
-  try {
+  const bestaetige = async () => { if (mail) try {
     await sendeMail(apiKey, {
       from: ABSENDER,
-      to: [String(email).trim()],
+      to: [mail],
       reply_to: 'info@3dimmobilienbewertung.de',
       subject: 'Ihre Anfrage bei 3D Immobilienbewertung – wir melden uns in 24 Stunden',
       html: bestaetigung
-    });
+    }, 4000);
   } catch (err) {
     console.error('Bestaetigungsmail fehlgeschlagen (Lead ist zugestellt):', err.message);
-  }
+  } };
+  await Promise.all([anMeta(), bestaetige()]);
 
   return res.status(200).json({ ok: true });
 };
