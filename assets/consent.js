@@ -134,7 +134,8 @@
   function meldeEreignis(gaName, metaName, daten, optionen) {
     try { gtag('event', gaName, daten || {}); } catch (e) {}
     try {
-      if (window.fbq && metaName) {
+      var stand = getConsent();
+      if (window.fbq && metaName && stand && stand.analytics) {
         var istStandard = ['Lead', 'Contact', 'ViewContent', 'InitiateCheckout',
           'CompleteRegistration', 'Schedule', 'SubmitApplication', 'Search'].indexOf(metaName) > -1;
         fbq(istStandard ? 'track' : 'trackCustom', metaName, daten || {}, optionen || {});
@@ -259,11 +260,11 @@
     '<strong class="cb-titel" style="color:#10243D;font-size:15px;">Diese Website verwendet Cookies</strong>' +
     '<p class="cb-lang" style="margin-top:6px;line-height:1.55;color:#5C708A">' +
     'Mit Ihrer Einwilligung messen wir mit Google und Meta (Facebook, Instagram), wie die Website genutzt wird und welche Anzeigen zu Anfragen führen. ' +
-    'Dabei können Daten in die USA übertragen werden. Ohne Zustimmung setzen wir nur technisch notwendige Cookies. ' +
+    'Dabei können Daten in die USA übertragen werden. Ohne Zustimmung setzen wir nur technisch notwendige Cookies. Widerruf jederzeit unter „Cookie-Einstellungen“. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutzerklärung</a>' +
     '</p>' +
     '<p class="cb-kurz" style="font-size:12.8px">' +
-    'Statistik und Werbe-Messung mit Google und Meta nur mit Ihrer Zustimmung. ' +
+    'Statistik und Werbe-Messung mit Google und Meta nur mit Ihrer Zustimmung, auch in den USA. Widerruf jederzeit unter „Cookie-Einstellungen“. ' +
     '<a href="/datenschutz.html" style="color:#16365C;font-weight:600;">Datenschutz</a>' +
     '</p></div>' +
     '<div class="cb-btns" style="display:flex;gap:10px;flex-shrink:0;flex-wrap:nowrap;">' +
@@ -299,7 +300,8 @@
     '#cookie-banner .cb-titel{font-size:14px!important}' +
     '#cookie-banner .cb-btns{width:100%;gap:8px!important}' +
     '#cookie-banner .cb-btns button{flex:1;padding:12px 10px!important;font-size:13.5px!important}' +
-    '}';
+    '}' +
+    '@media(max-height:480px){#cookie-banner{padding:10px 16px!important;gap:8px!important}#cookie-banner .cb-lang{display:none}#cookie-banner .cb-kurz{display:block;line-height:1.45;color:#5C708A;margin-top:3px}}';
 
   // ─── Show / Hide banner ────────────────────────────────────
   function showBanner() {

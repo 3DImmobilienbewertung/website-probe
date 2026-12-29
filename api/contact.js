@@ -134,7 +134,11 @@ module.exports = async function handler(req, res) {
   // Honeypot: echte Nutzer sehen das Feld nicht, Bots fuellen es aus.
   // Bots bekommen ein freundliches 202, damit sie nicht erneut probieren.
   // Bewusst nicht 200: assets/consent.js zaehlt nur 200 als Anfrage.
-  if (website) return res.status(202).json({ ok: true });
+  // Trotzdem protokollieren: fuellt ein Browser das Feld automatisch aus, geht so keine Anfrage verloren.
+  if (website) {
+    console.warn('SPAMFALLE:', JSON.stringify({ name, email, phone, objekt, anlass, ort, message: message.slice(0, 500) }));
+    return res.status(202).json({ ok: true });
+  }
 
   // Ein Weg genuegt: Telefon oder E-Mail (weniger Huerden fuer Anzeigen-Besucher)
   const mail = String(email || '').trim();

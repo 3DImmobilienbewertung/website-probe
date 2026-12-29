@@ -153,6 +153,8 @@ baseline_pages={p for p in subprocess.check_output(['git','ls-tree','-r','--name
 assert {str(p.relative_to(ROOT)) for p in pages} == (baseline_pages | NEW_PAGES) - LEADS
 # Schriften liegen auf dem eigenen Webspace, der Hinweis auf Google Fonts entfaellt
 ALLOWED_LOST_LINKS.setdefault('datenschutz.html',set()).add('https://developers.google.com/fonts/faq/privacy')
+# EU-Plattform zur Online-Streitbeilegung ist seit 20.07.2025 abgeschaltet, der Hinweis entfaellt
+ALLOWED_LOST_LINKS.setdefault('impressum.html',set()).add('https://ec.europa.eu/consumers/odr/')
 for p in pages:
     if str(p.relative_to(ROOT)) in NEW_PAGES: continue
     relative=p.relative_to(ROOT); old=previous(relative).decode(); new=p.read_text()
@@ -175,7 +177,7 @@ assert deployment==json.loads(previous('vercel.json')),'unexpected routing/integ
 for p in (ROOT/'assets').iterdir():
     if str(p.relative_to(ROOT)) in PORTRAITS|OFFICE_PHOTOS:continue # Validated separately by image tests.
     if p.name.startswith('beispiel-'):continue # Umbau 2027, geprueft in leads-2027.py
-    if '-im-haus-20261229' in p.name or '-kopf-20261229' in p.name:continue # Portraets aus dem Video, geprueft in portraits.py
+    if '-studio-20261229' in p.name or '-kopf-20261229' in p.name:continue # Portraets aus dem Video, geprueft in portraits.py
     if p.name.startswith('hero-team-besprechung-'):continue # Hero-Startbild seit 25.10.2026, geprueft in office-photography.py
     if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg','.mp4','.woff2'):
         assert p.read_bytes()==previous(p.relative_to(ROOT)),(p,'media/font changed')

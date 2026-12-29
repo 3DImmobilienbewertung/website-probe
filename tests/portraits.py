@@ -37,7 +37,7 @@ for p in ROOT.glob('*.html'):
 assert (pages,count)==(0,0),(pages,count)  # seit 29.12.2026 alle im Aufbau 2027
 for name in sorted(LEADS):
     for a in Page((ROOT/name).read_text()).images:
-        if 'im-haus-20261229' not in a.get('src',''):continue
+        if '-studio-20261229' not in a.get('src',''):continue
         person='Nandino' if 'nandino-' in a['src'] else 'Vito'
         assert a['alt'].startswith(person+' Donnarumma'),name
         for part in a['srcset'].split(','):
@@ -46,7 +46,7 @@ for name in sorted(LEADS):
         count+=1
 assert count>=60,count
 for n in ('nandino','vito'):
-    f=ROOT/f'assets/{n}-donnarumma-kopf-20261229c.webp'
+    f=ROOT/f'assets/{n}-donnarumma-kopf-20261229d.webp'
     with Image.open(f) as pic:assert pic.format=='WEBP' and pic.size==(200,200) and 'exif' not in pic.info
 for f in ROOT.glob('*.html'):assert 'donnarumma-20261022' not in f.read_text() and 'donnarumma-20260928' not in f.read_text(),(f,'altes Portraet')
 for name in ('team-1.webp','team-2.webp','team-1.jpg','team-2.jpg'):

@@ -19,7 +19,7 @@ sitemap = (ROOT / 'sitemap.xml').read_text()
 local_sections = []
 for city, name in [('celle', 'Celle'), ('schwarmstedt', 'Schwarmstedt'), ('laatzen', 'Laatzen')]:
     path = f'immobilienbewertung-{city}.html'
-    source = (ROOT / path).read_text()
+    source = (ROOT / path).read_text().replace('&nbsp;', ' ')  # geschuetzte Leerzeichen vor dem Eurozeichen
     tags = Page(source).tags
     assert sum(t == 'h1' for t, _ in tags) == 1
     assert source.count('<div class="anfrage"') == 2  # Formular prueft leads-2027.py

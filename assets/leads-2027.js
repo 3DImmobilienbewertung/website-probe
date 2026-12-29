@@ -148,7 +148,8 @@
   /* Leistungskarten: Klick auf „Anfragen“ wählt das Anliegen im Formular vor */
   document.querySelectorAll('a[data-anlass]').forEach(a => a.addEventListener('click', () => {
     const box = document.querySelector('.hero .anfrage');
-    if (box) box.dispatchEvent(new CustomEvent('anliegen', { detail: a.dataset.anlass }));
+    // Nach dem Ankersprung, sonst verliert die Frage den Fokus wieder
+    if (box) setTimeout(() => box.dispatchEvent(new CustomEvent('anliegen', { detail: a.dataset.anlass })), 0);
   }));
   document.querySelectorAll('[data-cookies]').forEach(k => k.addEventListener('click', () => { if (window.cookieEinstellungen) window.cookieEinstellungen(); }));
 

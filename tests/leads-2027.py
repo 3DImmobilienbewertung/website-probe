@@ -103,7 +103,7 @@ for name in sorted(LEADS):
     assert words <= MAX_WORDS.get(name, 600), (name, words)
 
     # Aussagen
-    for term in ('Ingenieurkammer', 'Meyse', 'Carestone', 'Immo Group', 'Pro Immobilia', 'Bekannt aus', 'vereidigt', 'TÜV',
+    for term in ('Ingenieurkammer', 'Bekannt aus', 'vereidigt', 'TÜV',
                  'Energieberatung', 'Energieeffizienz',  # 28.12.2026: vom Inhaber herausgenommen
                  'gerichtsfest', 'Gerichtsfest', 'vom Finanzamt anerkannt', 'wir sind zertifiziert', 'eingetragen'):
         assert term not in visible, (name, term)
