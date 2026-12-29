@@ -57,9 +57,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* ---- Kopf ---------------------------------------------------------- */
 .kopf{position:sticky;top:0;z-index:60;background:rgba(246,244,240,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--linie)}
 .kopf .wrap{display:flex;align-items:center;gap:28px;min-height:74px}
-.kopf-logo img{width:auto;height:36px}
+.kopf-logo{flex:none}
+.kopf-logo img{width:auto;height:36px;max-width:none}
 .kopf .wrap>nav{display:flex;gap:28px;margin-inline:auto;font-size:15.5px}
-.kopf .wrap>nav a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;transition:border-color .2s}
+.kopf .wrap>nav a{white-space:nowrap;text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;transition:border-color .2s}
 .kopf .wrap>nav a:hover{border-color:var(--gold)}
 .kopf-tel{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15.5px;text-decoration:none;white-space:nowrap}
 .kopf .btn{min-height:46px;padding:10px 20px;font-size:15.5px;white-space:nowrap}
@@ -352,10 +353,13 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 /* ---- Tablet -------------------------------------------------------- */
-@media(max-width:1100px){
+/* Kopfzeile: Menuesymbol, bevor Logo und Punkte zu eng werden */
+@media(max-width:1279px){
   .kopf .wrap>nav{display:none}
   .kopf-logo{margin-right:auto}
   .menue{display:block}
+}
+@media(max-width:1100px){
   .leistungen{grid-template-columns:repeat(2,minmax(0,1fr))}
   .leistungen.fuenf>:last-child{grid-column:1/-1}
   .leistungen:not(.fuenf)>:last-child:nth-child(odd),.faelle-3>:last-child:nth-child(odd){grid-column:1/-1}
