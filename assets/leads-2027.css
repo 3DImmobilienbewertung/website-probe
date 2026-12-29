@@ -473,7 +473,6 @@ body:has(#cookie-banner) [data-weiter]{scroll-margin-bottom:170px}
 @media(min-width:641px) and (max-width:1000px){.team{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,40px);align-items:start}}
 /* Hinweise zu Preisen und Bewertungen */
 .fuss-hinweis{margin-top:14px;font-size:14px;line-height:1.5;color:#B9C6D6}
-.echtheit{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
 .stimme .ui-rating{margin-left:-2px}
 /* Karten nebeneinander: gleiche Zeilen auf gleicher Hoehe */
 @supports (grid-template-rows:subgrid){
