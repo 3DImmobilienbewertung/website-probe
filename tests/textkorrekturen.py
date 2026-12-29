@@ -73,4 +73,4 @@ def korrigiert(text, pfad=None):
         text = text.replace(alt, neu)
     # og-image.jpg gab es nicht (404), jetzt das vorhandene Bild
     # seit 29.12.2026 neues Vorschaubild beim Teilen von Links
-    return preis_satz(text).replace('assets/og-image.jpg', 'assets/og-image-20261229.jpg').replace('og-image-20261023.jpg', 'og-image-20261229.jpg')
+    return preis_satz(text).replace('assets/og-image.jpg', 'assets/og-image-20261229b.jpg').replace('og-image-20261023.jpg', 'og-image-20261229b.jpg')

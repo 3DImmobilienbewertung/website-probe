@@ -20,7 +20,7 @@ ANCHORS = {'index.html': {'wertcheck', 'leistungen', 'region', 'ablauf', 'warum'
 
 def old(path):
     # Vorschaubild beim Teilen von Links seit 29.12.2026 neu
-    return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT, text=True).replace('og-image-20261023.jpg', 'og-image-20261229.jpg')
+    return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT, text=True).replace('og-image-20261023.jpg', 'og-image-20261229b.jpg')
 
 
 def text(source):

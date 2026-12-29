@@ -176,7 +176,7 @@ assert deployment['redirects'].count(redirect)==1
 assert deployment==json.loads(previous('vercel.json')),'unexpected routing/integration change'
 for p in (ROOT/'assets').iterdir():
     if str(p.relative_to(ROOT)) in PORTRAITS|OFFICE_PHOTOS:continue # Validated separately by image tests.
-    if p.name=='og-image-20261229.jpg':  # Vorschaubild beim Teilen, seit 29.12.2026
+    if p.name=='og-image-20261229b.jpg':  # Vorschaubild beim Teilen, seit 29.12.2026
         from PIL import Image
         assert Image.open(p).size==(1200,630) and p.stat().st_size<300000
         continue
