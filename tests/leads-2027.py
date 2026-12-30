@@ -27,7 +27,7 @@ KOPF = {
  'index.html': [('<title>Immobilienbewertung Hannover &amp; Region | 3D</title>', '<title>Immobilienbewertung Hannover | Immobiliengutachter vor Ort</title>'),
   ('Haus, Wohnung oder Grundstück in Hannover und der Region bewerten lassen. Persönliche Besichtigung, Kurzgutachten ab 490 €. Erstgespräch kostenlos.', 'Immobiliengutachter für Hannover und die Region: Haus, Wohnung oder Grundstück bewerten lassen. Besichtigung vor Ort, ab 490 €. Erstgespräch kostenlos.')],
  'immobilienbewertung-erbschaft.html': [('Immobilienbewertung Erbschaft Hannover | Wert fürs Finanzamt', 'Immobilienbewertung Erbschaft Hannover | Wert für alle Erben'),
-  ('Verkehrswert für Finanzamt &amp; Erbengemeinschaft vom Sachverständigen für Immobilienbewertung. Kostenloses Erstgespräch.', 'neutraler Wert für alle Erben, Nachweis fürs Finanzamt gemeinsam mit Partnern. Kostenloses Erstgespräch.'),
+  ('Verkehrswert für Finanzamt &amp; Erbengemeinschaft vom Sachverständigen für Immobilienbewertung. Kostenloses Erstgespräch.', 'neutraler Wert für alle Erben, Nachweis fürs Finanzamt möglich. Kostenloses Erstgespräch.'),
   ('– Verkehrswert für Finanzamt & Erbengemeinschaft', '– neutraler Wert für alle Erben')],
  'ueber-uns.html': [('Sachverst&auml;ndige aus dem Bauhandwerk | 3D', 'Nandino und Vito Donnarumma | 3D')],
 }
@@ -124,7 +124,9 @@ for name in sorted(LEADS):
         assert term not in visible, (name, term)
     for sentence in re.split(r'(?<=[.?])\s', visible):
         if re.search(r'zertifiziert|öffentlich bestellt', sentence):
-            assert re.search(r'Partner|Verlangt|verlangt|Muss der Gutachter', sentence), (name, sentence)
+            assert re.search(r'im Team|Verlangt|verlangt|Muss der Gutachter', sentence), (name, sentence)
+    # 30.12.2026 (Inhaber): kein Hinweis auf zugeschaltete Partner, der oeffentlich Bestellte gehoert zum Team
+    assert not re.search(r'mit (?:\w+ ){0,3}Partnern|Partner mitwirkt', visible), (name, 'Partner')
     if 'ohne Gutachten' in visible:
         assert 'Über die Anerkennung entscheidet das Finanzamt.' in visible, name
     if '/assets/video/steuern.mp4' in source:

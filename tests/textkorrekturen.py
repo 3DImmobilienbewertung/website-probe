@@ -41,7 +41,7 @@ KORREKTUREN = {
   ('Der Bedarfswert liegt in der Praxis häufig <strong>15–30 % über dem echten Marktwert</strong>.', 'Der Bedarfswert kann <strong>über dem echten Marktwert</strong> liegen.'),
   ('Sie können das Finanzamt zwingen, einen niedrigeren Wert anzusetzen', 'Sie können einen niedrigeren Wert nachweisen'),
   ('Das Finanzamt ist gesetzlich verpflichtet, den niedrigeren Wert anzuerkennen, wenn das Gutachten methodisch korrekt erstellt wurde.', 'Das Finanzamt prüft das Gutachten und entscheidet über den niedrigeren Wert.'),
-  ('Beauftragen Sie uns mit einem Verkehrswertgutachten nach §194 BauGB. Wir besichtigen', 'Das Gutachten nach § 198 BewG erstellen wir gemeinsam mit qualifizierten Partnern. Wir besichtigen')],
+  ('Beauftragen Sie uns mit einem Verkehrswertgutachten nach §194 BauGB. Wir besichtigen', 'Für das Gutachten nach § 198 BewG haben wir einen öffentlich bestellten Sachverständigen im Team. Wir besichtigen')],
  'blog/index.html': [
   ('Der Bedarfswert des Finanzamts liegt oft 15–30 % über dem echten Marktwert.', 'Der Bedarfswert des Finanzamts kann über dem echten Marktwert liegen.'),
   ('kosten Eigentümer im Schnitt 15.000 € zu wenig beim Verkauf', 'kosten Eigentümer beim Verkauf viel Geld')],
@@ -94,14 +94,14 @@ B+'verkehrswert-vs-marktwert.html':[
  ('mit dem rechtsverbindlichen Verkehrswert','mit einem begründeten Verkehrswert'),
  ('Vollgutachten nach §194 BauGB nach § 194 BauGB.','Vollgutachten nach § 194 BauGB.')],
 B+'was-kostet-immobilienbewertung-hannover.html':[
- ('Erforderlich bei <strong>Erbschaft, Schenkung, Scheidung, Zwangsversteigerung</strong> und gerichtlichen Auseinandersetzungen.','Sinnvoll bei <strong>Erbschaft, Schenkung, Scheidung, Zwangsversteigerung</strong> und gerichtlichen Auseinandersetzungen. Für das Finanzamt erstellen wir es gemeinsam mit entsprechend qualifizierten Partnern.'),
+ ('Erforderlich bei <strong>Erbschaft, Schenkung, Scheidung, Zwangsversteigerung</strong> und gerichtlichen Auseinandersetzungen.','Sinnvoll bei <strong>Erbschaft, Schenkung, Scheidung, Zwangsversteigerung</strong> und gerichtlichen Auseinandersetzungen. Verlangt das Finanzamt eine öffentliche Bestellung, haben wir einen öffentlich bestellten Sachverständigen im Team.'),
  ('<strong>Festpreis vereinbaren:</strong> Seriöse Sachverständige nennen nach dem Erstgespräch einen verbindlichen Festpreis. Stundenhonorare ohne Deckelung sind ein Warnsignal.','<strong>Gesamtpreis klären:</strong> Fragen Sie vor dem Auftrag nach dem Gesamtpreis und danach, was er enthält.'),
  ('ist für rechtlich relevante Anlässe wertlos.','reicht für rechtlich relevante Anlässe meist nicht aus.'),
  ('Vor Finanzamt oder Gericht haben beide keinen Bestand.','Als Nachweis vor Finanzamt oder Gericht genügen beide in der Regel nicht.')],
 B+'fehler-immobilienverkauf.html':[('Energieausweis (Pflicht nach §80 GEG)','Energieausweis (gesetzlich vorgeschrieben)')],
 B+'verkehrswert-immobilie.html':[('Praxis-Beispiel','Rechenbeispiel')],
 B+'immobilienpreise-hannover-2026.html':[('Praxis-Beispiel','Rechenbeispiel')],
-B+'erbengemeinschaft-immobilie.html':[('Es dient als <strong>Nachweis gegenüber dem Finanzamt</strong>, wenn der Bedarfswert zu hoch angesetzt wurde','Es dient als <strong>Nachweis gegenüber dem Finanzamt</strong>, wenn der Bedarfswert zu hoch angesetzt wurde (dafür arbeiten wir mit entsprechend qualifizierten Partnern)')],
+B+'erbengemeinschaft-immobilie.html':[('Es dient als <strong>Nachweis gegenüber dem Finanzamt</strong>, wenn der Bedarfswert zu hoch angesetzt wurde','Es dient als <strong>Nachweis gegenüber dem Finanzamt</strong>, wenn der Bedarfswert zu hoch angesetzt wurde (dafür haben wir einen öffentlich bestellten Sachverständigen im Team)')],
 'impressum.html':[('Bauingenieurswesen','Bauingenieurwesen')],
 }
 for _p, _l in PRUEFUNG.items():
