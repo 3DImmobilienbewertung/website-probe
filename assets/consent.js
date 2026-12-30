@@ -344,8 +344,9 @@
     }
   }
 
-  // Anzeigen-Kennung: Wer noch nicht entschieden hat, soll sie beim Wechsel auf
-  // eine andere Seite nicht verlieren. Sie bleibt nur in der Adresse, gespeichert wird nichts.
+  // Anzeigen-Kennung: Sie soll beim Wechsel auf eine andere Seite nicht verloren gehen,
+  // sonst fehlt der Anfrage ihre Herkunft. Nur nach einer Ablehnung geben wir sie nicht weiter.
+  // Sie bleibt nur in der Adresse, gespeichert wird nichts.
   var KENNUNG = /^(gclid|gbraid|wbraid|fbclid|utm_[a-z]+)$/;
   function reicheKennungWeiter() {
     if (!location.search || !window.URLSearchParams) return;
@@ -353,7 +354,8 @@
     new URLSearchParams(location.search).forEach(function (wert, name) { if (KENNUNG.test(name)) mit.push([name, wert]); });
     if (!mit.length) return;
     document.addEventListener('click', function (e) {
-      if (getConsent()) return;
+      var wahl = getConsent();
+      if (wahl && !wahl.analytics) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || a.origin !== location.origin || a.pathname === location.pathname) return;
       var ziel = new URL(a.href);
