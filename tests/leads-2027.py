@@ -127,8 +127,10 @@ for name in sorted(LEADS):
             assert re.search(r'im Team|Verlangt|verlangt|Muss der Gutachter', sentence), (name, sentence)
     # 30.12.2026 (Inhaber): kein Hinweis auf zugeschaltete Partner, der oeffentlich Bestellte gehoert zum Team
     assert not re.search(r'mit (?:\w+ ){0,3}Partnern|Partner mitwirkt', visible), (name, 'Partner')
+    # 31.12.2026 (Inhaber): kein Nachsatz unter den Beispielen; der Hinweis steht in den Fragen
+    assert 'Ergebnis des jeweiligen Gutachtens' not in visible, name
     if 'ohne Gutachten' in visible:
-        assert 'Über die Anerkennung entscheidet das Finanzamt.' in visible, name
+        assert re.search(r'[Dd]arüber entscheidet|entscheidet im Einzelfall|entscheidet in jedem Einzelfall', visible), name
     if '/assets/video/steuern.mp4' in source:
         assert 'Ob und wie viel Steuern Sie sparen, hängt von' in visible, (name, 'Hinweis zum Steuer-Video')
     assert 'kurzgutachten.mp4' not in source, (name, 'Video sagt Anerkennung zu')
